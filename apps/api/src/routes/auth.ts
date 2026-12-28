@@ -1,34 +1,10 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { hasDatabase, pool, platformPool, withTenant } from '../db.js';
-import { requireAuth, signAccessToken, type AuthUser } from '../auth.js';
+import { pool, platformPool, withTenant } from '../db.js';
+import { requireAuth } from '../auth.js';
 
 export const authRouter = Router();
-
-authRouter.get('/mode', (_req, res) => {
-  res.json({ demoMode: !hasDatabase });
-});
-
-authRouter.post('/preview-teacher', (_req, res) => {
-  if (hasDatabase) return res.status(404).json({ error: 'NOT_FOUND' });
-  const user: AuthUser = {
-    id: 'preview-teacher-001',
-    email: 'teacher@examguard.rw',
-    fullName: 'Claire Mukamana',
-    role: 'teacher',
-    institutionId: 'preview-institution-001',
-    mustChangePassword: false
-  };
-  const accessToken = signAccessToken(user);
-  return res.json({
-    accessToken,
-    tokenType: 'Bearer',
-    expiresIn: '8h',
-    mustChangePassword: false,
-    user
-  });
-});
 
 const loginSchema = z.object({
   identifier: z.string().trim().min(2).max(254),
