@@ -60,7 +60,7 @@ function getAiClient(): GoogleGenAI | null {
 function parseJsonText<T>(raw: string | undefined): T {
   const trimmed = (raw ?? '').trim();
   if (!trimmed) throw new Error('Gemini returned an empty response.');
-  const unwrapped = trimmed.replace(/^\`{3}(?:json)?\\s*/i, '').replace(/\\s*\`{3}$/i, '').trim();
+  const unwrapped = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   return JSON.parse(unwrapped) as T;
 }
 function toGeminiInput(content: any[]): Array<Record<string, unknown>> {
