@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Sparkles } from 'lucide-react';
 import type { ExamDraft, LessonPlan, QuizDraft, SchoolReport } from '../../teacher/types';
 import { teacherStorage } from '../../teacher/storage';
@@ -17,6 +17,30 @@ import { TeacherLessonPlansPage } from './TeacherLessonPlansPage';
 import { TeacherQuizzesPage } from './TeacherQuizzesPage';
 import { TeacherReportsPage } from './TeacherReportsPage';
 import { TeacherShell, type TeacherPageId } from './TeacherShell';
+
+type WorkspaceResourceType = 'lesson_plan' | 'quiz' | 'report';
+type WorkspaceResource = LessonPlan | QuizDraft | SchoolReport;
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const RESOURCE_IDS_KEY = 'examguard-workspace-resource-draft-ids';
+
+function readResourceDraftIds(): Record<string, string> {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(RESOURCE_IDS_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function getResourceDraftId(type: WorkspaceResourceType, resourceId: string): string {
+  const mapping = readResourceDraftIds();
+  const key = type + ':' + resourceId;
+  if (!mapping[key]) {
+    mapping[key] = window.crypto.randomUUID();
+    window.localStorage.setItem(RESOURCE_IDS_KEY, JSON.stringify(mapping));
+  }
+  return mapping[key];
+}
 
 function resolvePage(pathname: string): TeacherPageId {
   if (pathname.endsWith('/exams')) return 'exams';
@@ -64,24 +88,112 @@ function TeacherWorkspaceInner({
 }) {
   const { confirm, notify } = useTeacherFeedback();
   const activePage = resolvePage(pathname);
-  const [plans, setPlans] = useState<LessonPlan[]>(() => teacherStorage.loadPlans());
-  const [quizzes, setQuizzes] = useState<QuizDraft[]>(() => teacherStorage.loadQuizzes());
-  const [reports, setReports] = useState<SchoolReport[]>(() => teacherStorage.loadReports());
+  const [plans, setPlans] = useState<LessonPlan[]>([]);
+  const [quizzes, setQuizzes] = useState<QuizDraft[]>([]);
+  const [reports, setReports] = useState<SchoolReport[]>([]);
+  const [resourcesLoaded, setResourcesLoaded] = useState(false);
   const [pendingExamDraft, setPendingExamDraft] = useState<ExamDraft | null>(null);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch(API + '/api/teacher-workspace/resources', {
+      headers: { Authorization: 'Bearer ' + accessToken }
+    })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || data.error || 'Could not load saved teaching resources.');
+        return Array.isArray(data.resources) ? data.resources : [];
+      })
+      .then((resources: Array<{ draftId: string; payload: { resourceType: WorkspaceResourceType; resourceId: string; item: WorkspaceResource } }>) => {
+        if (cancelled) return;
+        const mapping = readResourceDraftIds();
+        const nextPlans: LessonPlan[] = [];
+        const nextQuizzes: QuizDraft[] = [];
+        const nextReports: SchoolReport[] = [];
+        for (const resource of resources) {
+          const payload = resource.payload;
+          if (!payload?.resourceType || !payload.resourceId || !payload.item) continue;
+          mapping[payload.resourceType + ':' + payload.resourceId] = resource.draftId;
+          if (payload.resourceType === 'lesson_plan') nextPlans.push(payload.item as LessonPlan);
+          if (payload.resourceType === 'quiz') nextQuizzes.push(payload.item as QuizDraft);
+          if (payload.resourceType === 'report') nextReports.push(payload.item as SchoolReport);
+        }
+        window.localStorage.setItem(RESOURCE_IDS_KEY, JSON.stringify(mapping));
+        setPlans(nextPlans);
+        setQuizzes(nextQuizzes);
+        setReports(nextReports);
+        teacherStorage.savePlans(nextPlans);
+        teacherStorage.saveQuizzes(nextQuizzes);
+        teacherStorage.saveReports(nextReports);
+      })
+      .catch(error => {
+        if (!cancelled) notify(error instanceof Error ? error.message : 'Could not load saved teaching resources.', 'error');
+      })
+      .finally(() => {
+        if (!cancelled) setResourcesLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, [accessToken, notify]);
+
+  async function syncResourceCollection<T extends WorkspaceResource>(
+    type: WorkspaceResourceType,
+    next: T[],
+    previous: T[]
+  ) {
+    const headers = { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' };
+    const nextIds = new Set(next.map(item => item.id));
+    const removed = previous.filter(item => !nextIds.has(item.id));
+    const operations = [
+      ...next.map(async item => {
+        const response = await fetch(API + '/api/teacher-workspace/resources', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            draftId: getResourceDraftId(type, item.id),
+            payload: { resourceType: type, resourceId: item.id, item }
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || data.error || 'Could not save a teaching resource.');
+      }),
+      ...removed.map(async item => {
+        const draftId = getResourceDraftId(type, item.id);
+        const response = await fetch(API + '/api/teacher-workspace/resources/' + draftId, {
+          method: 'DELETE',
+          headers
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || data.error || 'Could not delete a teaching resource.');
+      })
+    ];
+    await Promise.all(operations);
+  }
+
   const persistPlans = (next: LessonPlan[]) => {
+    const previous = plans;
     setPlans(next);
     teacherStorage.savePlans(next);
+    void syncResourceCollection('lesson_plan', next, previous).catch(error =>
+      notify(error instanceof Error ? error.message : 'Could not save lesson plans to the database.', 'error')
+    );
   };
 
   const persistQuizzes = (next: QuizDraft[]) => {
+    const previous = quizzes;
     setQuizzes(next);
     teacherStorage.saveQuizzes(next);
+    void syncResourceCollection('quiz', next, previous).catch(error =>
+      notify(error instanceof Error ? error.message : 'Could not save quizzes to the database.', 'error')
+    );
   };
 
   const persistReports = (next: SchoolReport[]) => {
+    const previous = reports;
     setReports(next);
     teacherStorage.saveReports(next);
+    void syncResourceCollection('report', next, previous).catch(error =>
+      notify(error instanceof Error ? error.message : 'Could not save reports to the database.', 'error')
+    );
   };
 
   const handleConvertQuizToExam = async (quiz: QuizDraft) => {
@@ -125,11 +237,7 @@ function TeacherWorkspaceInner({
       headerAction={headerAction}
     >
       {activePage === 'dashboard' && (
-        <TeacherDashboardHome
-          accessToken={accessToken}
-          fullName={fullName}
-          onNavigate={onNavigate}
-        />
+        <TeacherDashboardHome accessToken={accessToken} fullName={fullName} onNavigate={onNavigate} />
       )}
 
       {['exams', 'ai-studio', 'my-exams'].includes(activePage) && (
@@ -141,27 +249,17 @@ function TeacherWorkspaceInner({
         />
       )}
 
-      {activePage === 'lesson-plans' && (
-        <TeacherLessonPlansPage accessToken={accessToken} plans={plans} onSavePlans={persistPlans} />
-      )}
+      {activePage === 'lesson-plans' && (resourcesLoaded
+        ? <TeacherLessonPlansPage accessToken={accessToken} plans={plans} onSavePlans={persistPlans} />
+        : <div className="tg-card">Loading saved lesson plans…</div>)}
 
-      {activePage === 'quizzes' && (
-        <TeacherQuizzesPage
-          accessToken={accessToken}
-          quizzes={quizzes}
-          onSaveQuizzes={persistQuizzes}
-          onConvertToExam={handleConvertQuizToExam}
-        />
-      )}
+      {activePage === 'quizzes' && (resourcesLoaded
+        ? <TeacherQuizzesPage accessToken={accessToken} quizzes={quizzes} onSaveQuizzes={persistQuizzes} onConvertToExam={handleConvertQuizToExam} />
+        : <div className="tg-card">Loading saved quizzes…</div>)}
 
-      {activePage === 'reports' && (
-        <TeacherReportsPage
-          accessToken={accessToken}
-          teacherName={fullName}
-          reports={reports}
-          onSaveReports={persistReports}
-        />
-      )}
+      {activePage === 'reports' && (resourcesLoaded
+        ? <TeacherReportsPage accessToken={accessToken} teacherName={fullName} reports={reports} onSaveReports={persistReports} />
+        : <div className="tg-card">Loading saved reports…</div>)}
 
       {activePage === 'classes' && <TeacherClassesWorkspace accessToken={accessToken} />}
       {activePage === 'live-exams' && <TeacherLiveExamCenter accessToken={accessToken} />}
