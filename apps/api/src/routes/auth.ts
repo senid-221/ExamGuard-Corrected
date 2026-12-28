@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { pool, platformPool, withTenant } from '../db.js';
-import { requireAuth } from '../auth.js';
+import { requireAuth, signAccessToken, type AuthUser } from '../auth.js';
 
 export const authRouter = Router();
 
