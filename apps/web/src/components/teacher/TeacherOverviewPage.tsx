@@ -126,9 +126,9 @@ export function TeacherOverviewPage({
                         <strong>{exam.title}</strong>
                         <div className="tg-meta">Database examination</div>
                       </td>
-                      <td>{exam.classLevel}</td>
-                      <td className="num">{exam.questions.length}</td>
-                      <td className="num">{calculateTotalPoints(exam.questions)}</td>
+                      <td>{exam.assignedStudents} students</td>
+                      <td className="num">{exam.questionCount}</td>
+                      <td className="num">{exam.totalPoints}</td>
                       <td>
                         <span className={`tg-status ${exam.status}`}>
                           {exam.status === 'published' ? 'Published' : 'Draft'}
