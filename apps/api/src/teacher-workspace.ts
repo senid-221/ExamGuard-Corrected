@@ -150,6 +150,7 @@ teacherWorkspaceRouter.post('/students', requireAuth, requireRoles('teacher'), a
 // versioned JSON draft store. No new database or migration is required.
 teacherWorkspaceRouter.get('/resources', requireAuth, requireRoles('teacher'), async (req, res, next) => {
   try {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const result = await withTenant(req.user!.institutionId!, client => client.query(
       `WITH latest AS (
          SELECT DISTINCT ON (draft_id) draft_id AS "draftId", version, payload,
