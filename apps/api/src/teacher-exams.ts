@@ -39,6 +39,7 @@ teacherExamsRouter.get('/drafts', requireAuth, requireRoles('teacher'), async (r
               payload, created_at AS "updatedAt"
        FROM exam_builder_drafts
        WHERE institution_id=$1 AND teacher_id=$2
+         AND coalesce(payload->>'resourceType', '') = ''
        ORDER BY draft_id, version DESC
        LIMIT 50`,
       [req.user!.institutionId, req.user!.id]
@@ -55,6 +56,7 @@ teacherExamsRouter.get('/drafts/:draftId/versions', requireAuth, requireRoles('t
       `SELECT draft_id AS "draftId", version, payload, created_at AS "createdAt"
        FROM exam_builder_drafts
        WHERE institution_id=$1 AND teacher_id=$2 AND draft_id=$3
+         AND coalesce(payload->>'resourceType', '') = ''
        ORDER BY version DESC LIMIT 30`,
       [req.user!.institutionId, req.user!.id, parsedId.data]
     ));
@@ -75,6 +77,7 @@ teacherExamsRouter.post('/drafts', requireAuth, requireRoles('teacher'), async (
       const latest = await client.query(
         `SELECT version, payload FROM exam_builder_drafts
          WHERE institution_id=$1 AND teacher_id=$2 AND draft_id=$3
+           AND coalesce(payload->>'resourceType', '') = ''
          ORDER BY version DESC LIMIT 1`,
         [req.user!.institutionId, req.user!.id, parsed.data.draftId]
       );
