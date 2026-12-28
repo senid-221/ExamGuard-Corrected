@@ -141,10 +141,15 @@ function TeacherWorkspaceInner({
     previous: T[]
   ) {
     const headers = { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' };
+    const previousById = new Map(previous.map(item => [item.id, item]));
     const nextIds = new Set(next.map(item => item.id));
+    const changed = next.filter(item => {
+      const old = previousById.get(item.id);
+      return !old || JSON.stringify(old) !== JSON.stringify(item);
+    });
     const removed = previous.filter(item => !nextIds.has(item.id));
     const operations = [
-      ...next.map(async item => {
+      ...changed.map(async item => {
         const response = await fetch(API + '/api/teacher-workspace/resources', {
           method: 'POST',
           headers,
