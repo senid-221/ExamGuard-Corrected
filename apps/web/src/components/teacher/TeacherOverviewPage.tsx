@@ -8,8 +8,9 @@ import {
   Sparkles,
   Upload
 } from 'lucide-react';
-import type { ExamDraft, LessonPlan, QuizDraft, SchoolReport } from '../../teacher/types';
-import { calculateTotalPoints } from '../../teacher/utils';
+import type { LessonPlan, QuizDraft, SchoolReport } from '../../teacher/types';
+
+type ExamOverview = { id: string; title: string; status: string; questionCount: number; totalPoints: number; assignedStudents: number };
 
 export function TeacherOverviewPage({
   exams,
@@ -20,7 +21,7 @@ export function TeacherOverviewPage({
   onOpenExam,
   onNewExam
 }: {
-  exams: ExamDraft[];
+  exams: ExamOverview[];
   plans: LessonPlan[];
   quizzes: QuizDraft[];
   reports: SchoolReport[];
@@ -112,7 +113,7 @@ export function TeacherOverviewPage({
                 <thead>
                   <tr>
                     <th>Title</th>
-                    <th>Class</th>
+                    <th>Assigned</th>
                     <th className="num">Questions</th>
                     <th className="num">Marks</th>
                     <th>Status</th>
@@ -123,11 +124,11 @@ export function TeacherOverviewPage({
                     <tr key={exam.id} style={{ cursor: 'pointer' }} onClick={() => onOpenExam(exam.id)}>
                       <td>
                         <strong>{exam.title}</strong>
-                        <div className="tg-meta">{exam.subject}</div>
+                        <div className="tg-meta">Database examination</div>
                       </td>
-                      <td>{exam.classLevel}</td>
-                      <td className="num">{exam.questions.length}</td>
-                      <td className="num">{calculateTotalPoints(exam.questions)}</td>
+                      <td>{exam.assignedStudents} students</td>
+                      <td className="num">{exam.questionCount}</td>
+                      <td className="num">{exam.totalPoints}</td>
                       <td>
                         <span className={`tg-status ${exam.status}`}>
                           {exam.status === 'published' ? 'Published' : 'Draft'}

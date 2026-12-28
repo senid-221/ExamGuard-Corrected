@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ClipboardList, Plus, Trash2, Save, Send, RefreshCw } from 'lucide-react';
 import { TeacherAIWorkspace } from './TeacherAIWorkspace.js';
 import { BrandLogo } from './BrandLogo.js';
+import type { ExamDraft } from '../teacher/types';
 
 type Subject = { id: string; name: string };
 type SchoolClass = { id: string; name: string; parentId: string | null; grade: number };
@@ -10,7 +11,7 @@ type Question = { type: 'single_choice'|'multiple_choice'|'true_false'|'short_an
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const blankQuestion = (): Question => ({ type: 'single_choice', prompt: '', options: ['', '', '', ''], answerKey: '', points: 1 });
 
-export function TeacherExamBuilder({ accessToken, initialTab = 'create' }: { accessToken: string; initialTab?: 'create' | 'mine' | 'published' | 'workspace' }) {
+export function TeacherExamBuilder({ accessToken, initialTab = 'create', initialDraft, onDraftImported }: { accessToken: string; initialTab?: 'create' | 'mine' | 'published' | 'workspace'; initialDraft?: ExamDraft | null; onDraftImported?: () => void }) {
   const headers = { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' };
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -42,6 +43,48 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create' }: { acc
   const [savedVersion, setSavedVersion] = useState(0);
   const [versions, setVersions] = useState<Array<{version:number; payload:Record<string, any>; createdAt:string}>>([]);
   const [showVersions, setShowVersions] = useState(false);
+  const [pendingSubjectName, setPendingSubjectName] = useState('');
+  const [optionsLoaded, setOptionsLoaded] = useState(false);
+
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
+
+  useEffect(() => {
+    if (!initialDraft) return;
+    setTitle(initialDraft.title || '');
+    setInstructions(initialDraft.instructions || '');
+    setDurationMinutes(initialDraft.settings?.durationMinutes || 60);
+    setSubjectId('');
+    setPendingSubjectName(initialDraft.subject || '');
+    const nextDraftId = window.crypto.randomUUID();
+    window.localStorage.setItem('examguard-current-builder-draft', nextDraftId);
+    setDraftId(nextDraftId);
+    setSavedVersion(0);
+    setVersions([]);
+    setShowVersions(false);
+    setClassIds([]);
+    setStudents([]);
+    setStudentIds([]);
+    setStartsAt('');
+    setEndsAt('');
+    setQuestions(initialDraft.questions.map(q => ({
+      type: q.type === 'mcq' || q.type === 'checkbox' ? 'multiple_choice' : q.type === 'true_false' ? 'true_false' : q.type === 'open' ? 'essay' : (['single_choice','multiple_choice','true_false','short_answer','essay'] as string[]).includes(q.type) ? q.type as Question['type'] : 'short_answer',
+      prompt: q.prompt,
+      options: Array.isArray(q.options) ? q.options : [],
+      answerKey: q.correctAnswer || (q.correctAnswers?.length ? q.correctAnswers : ''),
+      points: Math.max(0.25, Number(q.points) || 1)
+    })));
+    setActiveTab('create');
+    setNotice('Quiz copied into Exam Builder. Review the questions, select students and save it to the database.');
+    setError('');
+    onDraftImported?.();
+  }, [initialDraft, onDraftImported]);
+
+  useEffect(() => {
+    if (!pendingSubjectName || !subjects.length) return;
+    const match = subjects.find(subject => subject.name.trim().toLowerCase() === pendingSubjectName.trim().toLowerCase());
+    if (match) setSubjectId(match.id);
+    setPendingSubjectName('');
+  }, [pendingSubjectName, subjects]);
 
   async function loadExams() {
     const r = await fetch(API + '/api/teacher-exams', { headers });
@@ -53,11 +96,44 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create' }: { acc
     Promise.all([
       fetch(API + '/api/teacher-workspace/options', { headers }).then(async r => {
         const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.message || d.error || 'Could not load classes.');
-        setSubjects(d.subjects ?? []); setClasses(d.classes ?? []); setSubjectId(d.subjects?.[0]?.id ?? '');
+        setSubjects(d.subjects ?? []); setClasses(d.classes ?? []); setSubjectId(d.subjects?.[0]?.id ?? ''); setOptionsLoaded(true);
       }),
       loadExams()
     ]).catch(e => setError(e instanceof Error ? e.message : 'Could not load exam builder.'));
   }, [accessToken]);
+
+  useEffect(() => {
+    if (!optionsLoaded || initialDraft) return;
+    let cancelled = false;
+    fetch(API + '/api/teacher-exams/drafts', { headers })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || data.error || 'Could not restore saved draft.');
+        return data.drafts ?? [];
+      })
+      .then((drafts: Array<{ draftId: string; version: number; payload: Record<string, any> }>) => {
+        if (cancelled) return;
+        const saved = drafts.find(item => item.draftId === draftId);
+        if (!saved?.payload) return;
+        const payload = saved.payload;
+        setTitle(String(payload.title ?? ''));
+        setInstructions(String(payload.instructions ?? ''));
+        setSubjectId(String(payload.subjectId ?? ''));
+        setDurationMinutes(Number(payload.durationMinutes ?? 60));
+        setStartsAt(String(payload.startsAt ?? ''));
+        setEndsAt(String(payload.endsAt ?? ''));
+        setClassIds(Array.isArray(payload.classIds) ? payload.classIds : []);
+        setStudentIds(Array.isArray(payload.studentIds) ? payload.studentIds : []);
+        setQuestions(Array.isArray(payload.questions) && payload.questions.length ? payload.questions : [blankQuestion()]);
+        setSavedVersion(Number(saved.version ?? 0));
+        setSaveState('saved');
+        setNotice('Your latest exam draft was restored from the database.');
+      })
+      .catch(error => {
+        if (!cancelled) setError(error instanceof Error ? error.message : 'Could not restore saved draft.');
+      });
+    return () => { cancelled = true; };
+  }, [accessToken, draftId, initialDraft, optionsLoaded]);
 
   async function loadVersions() {
     const r = await fetch(API + '/api/teacher-exams/drafts/' + draftId + '/versions', { headers });
@@ -177,16 +253,28 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create' }: { acc
       answerKey: q.correctAnswer ?? q.modelAnswer ?? '',
       points: Math.max(0.25, Number(q.points) || 1)
     }));
-    setQuestions(imported);
-    if (draft.title) setTitle(draft.title);
-    if (draft.instructions) setInstructions(draft.instructions);
-    if (draft.durationMinutes) setDurationMinutes(Math.max(1, Math.min(600, draft.durationMinutes)));
+    const nextDraftId = window.crypto.randomUUID();
+    window.localStorage.setItem('examguard-current-builder-draft', nextDraftId);
+    setDraftId(nextDraftId);
+    setSavedVersion(0);
+    setVersions([]);
+    setShowVersions(false);
+    setClassIds([]);
+    setStudents([]);
+    setStudentIds([]);
+    setStartsAt('');
+    setEndsAt('');
+    setSubjectId('');
+    setTitle(draft.title ?? '');
+    setInstructions(draft.instructions ?? '');
+    setDurationMinutes(Math.max(1, Math.min(600, Number(draft.durationMinutes) || 60)));
     if (draft.subject) {
       const matchedSubject = subjects.find(subject => subject.name.trim().toLowerCase() === draft.subject!.trim().toLowerCase());
       if (matchedSubject) setSubjectId(matchedSubject.id);
     }
+    setQuestions(imported);
     setActiveTab('create');
-    setNotice('AI exam draft imported. Review every question, answer, marks and source before saving.');
+    setNotice('AI exam draft imported. Review every question, answer, marks and source before assigning students and saving.');
     setError('');
   }
 
