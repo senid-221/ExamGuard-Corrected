@@ -149,7 +149,7 @@ teacherLibraryRouter.post('/exam-chat', ...teacherOnly, async (req, res, next) =
 
     const conversation = parsed.data.messages.map(message =>
       `${message.role === 'assistant' ? 'AI assistant' : 'Teacher'}: ${message.content}`
-    ).join('\\n');
+    ).join('\n');
     const catalogSummary = catalog.rows.map((book: any) => ({
       subject: book.subjectName, grade: book.gradeLevel, pathway: book.pathway, resourceType: book.resourceType
     }));
@@ -491,7 +491,7 @@ teacherLibraryRouter.post('/workspace/chat', ...teacherOnly, async (req, res, ne
     const { messages, subject, gradeLevel, language } = parsed.data;
     const conversation = messages.map(message =>
       `${message.role === 'assistant' ? 'ExamGuard AI' : 'Teacher'}: ${message.content}`
-    ).join('\\n\\n');
+    ).join('\n\n');
     const reply = await callGemini(res, ai, conversation,
       `You are ExamGuard AI, a helpful teaching and research assistant for teachers. Respond in ${language}. Help with lesson planning, classroom activities, explaining concepts, quizzes, assessment design, research planning, academic writing and teaching questions. Be clear, practical and age-appropriate. Do not invent citations, URLs, publication details, statistics or quotations. If asked for current facts or sources you cannot verify, say so and suggest search terms or authoritative source types. Never claim a generated resource has been saved, published or sent to Exam Editor. For formal exams or quizzes, explain that the Exam Creator or Quiz Maker can generate an editable draft. Context: subject ${subject || 'not specified'}, class ${gradeLevel || 'not specified'}.`,
       false);
