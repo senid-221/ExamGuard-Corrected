@@ -252,16 +252,28 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
       answerKey: q.correctAnswer ?? q.modelAnswer ?? '',
       points: Math.max(0.25, Number(q.points) || 1)
     }));
-    setQuestions(imported);
-    if (draft.title) setTitle(draft.title);
-    if (draft.instructions) setInstructions(draft.instructions);
-    if (draft.durationMinutes) setDurationMinutes(Math.max(1, Math.min(600, draft.durationMinutes)));
+    const nextDraftId = window.crypto.randomUUID();
+    window.localStorage.setItem('examguard-current-builder-draft', nextDraftId);
+    setDraftId(nextDraftId);
+    setSavedVersion(0);
+    setVersions([]);
+    setShowVersions(false);
+    setClassIds([]);
+    setStudents([]);
+    setStudentIds([]);
+    setStartsAt('');
+    setEndsAt('');
+    setSubjectId('');
+    setTitle(draft.title ?? '');
+    setInstructions(draft.instructions ?? '');
+    setDurationMinutes(Math.max(1, Math.min(600, Number(draft.durationMinutes) || 60)));
     if (draft.subject) {
       const matchedSubject = subjects.find(subject => subject.name.trim().toLowerCase() === draft.subject!.trim().toLowerCase());
       if (matchedSubject) setSubjectId(matchedSubject.id);
     }
+    setQuestions(imported);
     setActiveTab('create');
-    setNotice('AI exam draft imported. Review every question, answer, marks and source before saving.');
+    setNotice('AI exam draft imported. Review every question, answer, marks and source before assigning students and saving.');
     setError('');
   }
 
