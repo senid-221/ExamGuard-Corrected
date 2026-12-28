@@ -595,7 +595,7 @@ type GradeItem = { questionId: string; points: number; awarded: number; feedback
 function parseGeminiJson<T>(raw: string | undefined): T {
   const trimmed = (raw ?? '').trim();
   if (!trimmed) throw new Error('Gemini returned no grading text.');
-  const unwrapped = trimmed.replace(/^\`{3}(?:json)?\\s*/i, '').replace(/\\s*\`{3}$/i, '').trim();
+  const unwrapped = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   return JSON.parse(unwrapped) as T;
 }
 
