@@ -9,7 +9,7 @@ import { MarksExportPanel } from '../MarksExportPanel';
 import { ProctorSignalsPanel } from '../ProctorSignalsPanel';
 import { TeacherBookLibrary } from '../TeacherBookLibrary';
 import { TeacherClassesWorkspace } from '../TeacherClassesWorkspace';
-import { TeacherDashboardHome } from '../TeacherDashboardHome';
+import { TeacherOverviewPage } from './TeacherOverviewPage';
 import { TeacherExamBuilder } from '../TeacherExamBuilder';
 import { TeacherLiveExamCenter } from '../TeacherLiveExamCenter';
 import { TeacherFeedbackProvider, useTeacherFeedback } from './TeacherFeedbackContext';
@@ -20,6 +20,7 @@ import { TeacherShell, type TeacherPageId } from './TeacherShell';
 
 type WorkspaceResourceType = 'lesson_plan' | 'quiz' | 'report';
 type WorkspaceResource = LessonPlan | QuizDraft | SchoolReport;
+type ExamOverview = { id: string; title: string; status: string; questionCount: number; totalPoints: number; assignedStudents: number };
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const RESOURCE_IDS_KEY = 'examguard-workspace-resource-draft-ids';
 
@@ -88,11 +89,39 @@ function TeacherWorkspaceInner({
 }) {
   const { confirm, notify } = useTeacherFeedback();
   const activePage = resolvePage(pathname);
+  const [exams, setExams] = useState<ExamOverview[]>([]);
   const [plans, setPlans] = useState<LessonPlan[]>([]);
   const [quizzes, setQuizzes] = useState<QuizDraft[]>([]);
   const [reports, setReports] = useState<SchoolReport[]>([]);
   const [resourcesLoaded, setResourcesLoaded] = useState(false);
   const [pendingExamDraft, setPendingExamDraft] = useState<ExamDraft | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(API + '/api/teacher-exams', {
+      headers: { Authorization: 'Bearer ' + accessToken }
+    })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || data.error || 'Could not load examinations.');
+        return Array.isArray(data.exams) ? data.exams : [];
+      })
+      .then((items: Array<Record<string, unknown>>) => {
+        if (cancelled) return;
+        setExams(items.map(item => ({
+          id: String(item.id),
+          title: String(item.title ?? 'Untitled examination'),
+          status: String(item.status ?? 'draft'),
+          questionCount: Number(item.questionCount ?? 0),
+          totalPoints: Number(item.totalPoints ?? 0),
+          assignedStudents: Number(item.assignedStudents ?? 0)
+        })));
+      })
+      .catch(error => {
+        if (!cancelled) notify(error instanceof Error ? error.message : 'Could not load examinations.', 'error');
+      });
+    return () => { cancelled = true; };
+  }, [accessToken, notify]);
 
   useEffect(() => {
     let cancelled = false;
@@ -242,7 +271,7 @@ function TeacherWorkspaceInner({
       headerAction={headerAction}
     >
       {activePage === 'dashboard' && (
-        <TeacherDashboardHome accessToken={accessToken} fullName={fullName} onNavigate={onNavigate} />
+        <TeacherOverviewPage exams={exams} plans={plans} quizzes={quizzes} reports={reports} onNavigate={onNavigate} onOpenExam={() => onNavigate('/teacher/my-exams')} onNewExam={() => onNavigate('/teacher/exams')} />
       )}
 
       {['exams', 'ai-studio', 'my-exams'].includes(activePage) && (
