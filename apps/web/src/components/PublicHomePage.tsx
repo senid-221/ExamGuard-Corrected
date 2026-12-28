@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Phone, ArrowRight, Home, Star, Mail, ShieldCheck, FileText } from 'lucide-react';
+import { Phone, ArrowRight, Home, Star, Mail, ShieldCheck, FileText } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 interface SlideItem {
@@ -151,43 +151,8 @@ const accessAreas = [
 ];
 
 export function PublicHomePage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const closeMenu = () => setMobileMenuOpen(false);
-
   return (
     <main className="eg-reference-home">
-      <header className="eg-reference-header">
-        <div className="eg-reference-header-inner">
-          <button
-            className="eg-reference-menu-toggle"
-            type="button"
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="eg-reference-mobile-menu"
-            onClick={() => setMobileMenuOpen(open => !open)}
-          >
-            {mobileMenuOpen ? <X size={27} /> : <Menu size={30} />}
-          </button>
-          <a className="eg-reference-brand" href="/" aria-label="ExamGuard home">
-            <BrandLogo size="lg" />
-          </a>
-          <a className="eg-reference-header-register" href="/institution/register">Register School</a>
-          <label className="eg-reference-language">
-            <span className="eg-reference-sr-only">Select language</span>
-            <select aria-label="Select language" defaultValue="en">
-              <option value="en">🇬🇧 EN</option>
-              <option value="rw">🇷🇼 RW</option>
-            </select>
-          </label>
-          <nav id="eg-reference-mobile-menu" className={mobileMenuOpen ? 'eg-reference-mobile-menu is-open' : 'eg-reference-mobile-menu'} aria-label="Main navigation">
-            {footerLinks.map(link => (
-              <a key={link.label} href={link.href} onClick={closeMenu}>{link.label}</a>
-            ))}
-            <a href="/portals" onClick={closeMenu}>Login portals <ArrowRight size={16} /></a>
-          </nav>
-        </div>
-      </header>
-
       <section className="eg-reference-hero" aria-labelledby="eg-reference-title">
         <div className="eg-reference-copy">
           <h1 id="eg-reference-title">EXAM GUARD</h1>
@@ -238,7 +203,6 @@ export function PublicHomePage() {
 export function PortalLoginPage() {
   return (
     <main className="eg-purdue-home">
-      <div className="site-navigation"><div className="container nav-inner"><a className="site-logo" href="/"><BrandLogo size="lg"/></a><a className="header-btn" href="/">Home</a></div></div>
       <section className="portal-home">
         <div className="container">
           <div className="section-title"><h4>EXAMGUARD ACCESS</h4><h1>Choose your ExamGuard portal.</h1><p>Sign in through the workspace that matches your role.</p></div>
