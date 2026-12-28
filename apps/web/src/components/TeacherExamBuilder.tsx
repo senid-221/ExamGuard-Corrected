@@ -45,6 +45,8 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
   const [showVersions, setShowVersions] = useState(false);
   const [pendingSubjectName, setPendingSubjectName] = useState('');
 
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
+
   useEffect(() => {
     if (!initialDraft) return;
     setTitle(initialDraft.title || '');
