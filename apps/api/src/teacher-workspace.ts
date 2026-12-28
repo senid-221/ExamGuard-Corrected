@@ -8,6 +8,16 @@ const selectionSchema = z.object({
   classIds: z.array(z.string().uuid()).min(1).max(40)
 });
 
+const resourceSchema = z.object({
+  draftId: z.string().uuid(),
+  payload: z.object({
+    resourceType: z.enum(['lesson_plan', 'quiz', 'report']),
+    resourceId: z.string().trim().min(1).max(120),
+    item: z.record(z.unknown()),
+    deleted: z.boolean().optional().default(false)
+  })
+});
+
 teacherWorkspaceRouter.get('/options', requireAuth, requireRoles('teacher'), async (req, res, next) => {
   try {
     const institutionId = req.user!.institutionId!;
@@ -132,5 +142,86 @@ teacherWorkspaceRouter.post('/students', requireAuth, requireRoles('teacher'), a
       return result.rows;
     });
     res.json({ students });
+  } catch (error) { next(error); }
+});
+
+
+// Teacher lesson plans, quizzes and reports use the existing tenant-scoped,
+// versioned JSON draft store. No new database or migration is required.
+teacherWorkspaceRouter.get('/resources', requireAuth, requireRoles('teacher'), async (req, res, next) => {
+  try {
+    const result = await withTenant(req.user!.institutionId!, client => client.query(
+      `WITH latest AS (
+         SELECT DISTINCT ON (draft_id) draft_id AS "draftId", version, payload,
+                created_at AS "updatedAt"
+         FROM exam_builder_drafts
+         WHERE institution_id=$1 AND teacher_id=$2
+           AND payload->>'resourceType' IN ('lesson_plan', 'quiz', 'report')
+         ORDER BY draft_id, version DESC
+       )
+       SELECT * FROM latest
+       WHERE coalesce(payload->>'deleted', 'false') <> 'true'
+       ORDER BY "updatedAt" DESC
+       LIMIT 200`,
+      [req.user!.institutionId, req.user!.id]
+    ));
+    res.json({ resources: result.rows });
+  } catch (error) { next(error); }
+});
+
+teacherWorkspaceRouter.post('/resources', requireAuth, requireRoles('teacher'), async (req, res, next) => {
+  try {
+    const parsed = resourceSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'INVALID_WORKSPACE_RESOURCE', details: parsed.error.flatten() });
+    const payloadText = JSON.stringify(parsed.data.payload);
+    if (Buffer.byteLength(payloadText, 'utf8') > 900_000) return res.status(413).json({ error: 'RESOURCE_TOO_LARGE' });
+    const saved = await withTenant(req.user!.institutionId!, async client => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [parsed.data.draftId]);
+      const latest = await client.query(
+        `SELECT version, payload FROM exam_builder_drafts
+         WHERE institution_id=$1 AND teacher_id=$2 AND draft_id=$3
+         ORDER BY version DESC LIMIT 1`,
+        [req.user!.institutionId, req.user!.id, parsed.data.draftId]
+      );
+      const previous = latest.rows[0];
+      if (previous && JSON.stringify(previous.payload) === payloadText) {
+        return { version: previous.version, unchanged: true };
+      }
+      const version = Number(previous?.version ?? 0) + 1;
+      await client.query(
+        `INSERT INTO exam_builder_drafts (institution_id, teacher_id, draft_id, version, payload)
+         VALUES ($1,$2,$3,$4,$5::jsonb)`,
+        [req.user!.institutionId, req.user!.id, parsed.data.draftId, version, payloadText]
+      );
+      return { version, unchanged: false };
+    });
+    res.json({ ok: true, ...saved });
+  } catch (error) { next(error); }
+});
+
+teacherWorkspaceRouter.delete('/resources/:draftId', requireAuth, requireRoles('teacher'), async (req, res, next) => {
+  try {
+    const parsedId = z.string().uuid().safeParse(req.params.draftId);
+    if (!parsedId.success) return res.status(400).json({ error: 'INVALID_RESOURCE_ID' });
+    const result = await withTenant(req.user!.institutionId!, async client => {
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [parsedId.data]);
+      const latest = await client.query(
+        `SELECT version, payload FROM exam_builder_drafts
+         WHERE institution_id=$1 AND teacher_id=$2 AND draft_id=$3
+         ORDER BY version DESC LIMIT 1`,
+        [req.user!.institutionId, req.user!.id, parsedId.data]
+      );
+      const previous = latest.rows[0];
+      if (!previous || !['lesson_plan', 'quiz', 'report'].includes(previous.payload?.resourceType)) return false;
+      const payloadText = JSON.stringify({ ...previous.payload, deleted: true });
+      await client.query(
+        `INSERT INTO exam_builder_drafts (institution_id, teacher_id, draft_id, version, payload)
+         VALUES ($1,$2,$3,$4,$5::jsonb)`,
+        [req.user!.institutionId, req.user!.id, parsedId.data, Number(previous.version) + 1, payloadText]
+      );
+      return true;
+    });
+    if (!result) return res.status(404).json({ error: 'RESOURCE_NOT_FOUND' });
+    res.json({ deleted: true });
   } catch (error) { next(error); }
 });
