@@ -53,6 +53,7 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
     setTitle(initialDraft.title || '');
     setInstructions(initialDraft.instructions || '');
     setDurationMinutes(initialDraft.settings?.durationMinutes || 60);
+    setSubjectId('');
     setPendingSubjectName(initialDraft.subject || '');
     const nextDraftId = window.crypto.randomUUID();
     window.localStorage.setItem('examguard-current-builder-draft', nextDraftId);
