@@ -7,7 +7,7 @@ import { requireAuth, requireRoles } from './auth.js';
 export const teacherStudioRouter = Router();
 
 const teacherOnly = [requireAuth, requireRoles('teacher', 'institution_admin')];
-const MODEL = 'gemini-helium';
+const MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
 
 const QUESTION_TYPES = [
   'mcq',
