@@ -34,15 +34,7 @@ platformLibraryRouter.get('/textbooks', ...adminOnly, async (_req, res, next) =>
   try {
     const result = await getPlatformPool().query('SELECT public.examguard_platform_list_textbooks($1) AS textbooks', [_req.user!.id]);
     res.json({ textbooks: result.rows[0]?.textbooks ?? [] });
-  } catch (error) {
-    const providerError = error as { status?: number; statusCode?: number; message?: string };
-    const status = Number(providerError?.status || providerError?.statusCode || 0);
-    const message = providerError?.message || '';
-    if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(message)) return res.status(429).json({ error: 'AI_RATE_LIMITED' });
-    if (status === 401 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(message)) return res.status(502).json({ error: 'AI_AUTH_FAILED' });
-    if (status) return res.status(502).json({ error: 'AI_CLASSIFICATION_FAILED' });
-    next(error);
-  }
+  } catch (error) { next(error); }
 });
 
 const classifySchema = z.object({
@@ -54,7 +46,7 @@ const classifySchema = z.object({
 function parseGeminiJson<T>(raw: string | undefined): T {
   const trimmed = (raw ?? '').trim();
   if (!trimmed) throw new Error('Gemini returned no classification.');
-  const unwrapped = trimmed.replace(/^\`{3}(?:json)?\\s*/i, '').replace(/\\s*\`{3}$/i, '').trim();
+  const unwrapped = trimmed.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   return JSON.parse(unwrapped) as T;
 }
 
@@ -86,7 +78,15 @@ platformLibraryRouter.post('/textbooks/classify', ...adminOnly, async (req, res,
     const textFields = ['title','subjectName','subjectCode','gradeLevel','publisher','edition','curriculumVersion','unitTopics','notes'];
     for (const field of textFields) if (typeof classification[field] !== 'string') classification[field] = '';
     res.json({ classification });
-  } catch (error) { next(error); }
+   } catch (error) {
+    const providerError = error as { status?: number; statusCode?: number; message?: string };
+    const status = Number(providerError?.status || providerError?.statusCode || 0);
+    const message = providerError?.message || '';
+    if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(message)) return res.status(429).json({ error: 'AI_RATE_LIMITED' });
+    if (status === 401 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(message)) return res.status(502).json({ error: 'AI_AUTH_FAILED' });
+    if (status) return res.status(502).json({ error: 'AI_CLASSIFICATION_FAILED' });
+    next(error);
+  }
 });
 
 
