@@ -6,6 +6,7 @@ import {
   Clock3,
   LogOut,
   Maximize2,
+  RefreshCw,
   ShieldCheck
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
@@ -110,6 +111,7 @@ export function StudentExamWorkspace({
     async (path: string, method = 'GET', body?: unknown) => {
       const response = await fetch(`${API}/api${path}`, {
         method,
+        cache: 'no-store',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json'
@@ -125,8 +127,8 @@ export function StudentExamWorkspace({
     [accessToken]
   );
 
-  const loadExams = useCallback(async () => {
-    setLoading(true);
+  const loadExams = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setError('');
     try {
       const [availableData, historyData] = await Promise.all([
@@ -138,13 +140,28 @@ export function StudentExamWorkspace({
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load exams.');
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [request]);
 
   useEffect(() => {
     void loadExams();
   }, [loadExams]);
+
+  useEffect(() => {
+    if (active || /^\\/student\\/exams\\/[^/]+\\/(instructions|take)$/.test(pathname)) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void loadExams(false);
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, 30_000);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
+    };
+  }, [active, pathname, loadExams]);
 
   const handleTeacherWarning = useCallback(
     (note: string) => setTeacherWarning(note),
@@ -829,6 +846,11 @@ export function StudentExamWorkspace({
             <GentelellaStatGrid items={studentSummary} loading={loading} />
             {error && <div className="error">{error}</div>}
             {finished && <div className="notice">{finished}</div>}
+            <div className="student-exam-refresh">
+              <button type="button" className="secondary" onClick={() => void loadExams(false)} disabled={loading}>
+                <RefreshCw size={15} /> Refresh exams
+              </button>
+            </div>
             {loading ? (
               <SectionLoader label="Loading exams…" />
             ) : exams.length === 0 ? (
