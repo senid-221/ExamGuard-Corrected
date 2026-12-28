@@ -11,6 +11,21 @@ type Question = { type: 'single_choice'|'multiple_choice'|'true_false'|'short_an
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const blankQuestion = (): Question => ({ type: 'single_choice', prompt: '', options: ['', '', '', ''], answerKey: '', points: 1 });
 
+function getExamScheduleState(exam: { startsAt?: string | null; endsAt?: string | null }) {
+  const now = Date.now();
+  const start = exam.startsAt ? new Date(exam.startsAt).getTime() : null;
+  const end = exam.endsAt ? new Date(exam.endsAt).getTime() : null;
+  if (end !== null && Number.isFinite(end) && end <= now) return 'expired' as const;
+  if (start !== null && Number.isFinite(start) && start > now) return 'upcoming' as const;
+  return 'available' as const;
+}
+
+function formatExamSchedule(value?: string | null) {
+  if (!value) return 'Not set';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Invalid date' : date.toLocaleString();
+}
+
 export function TeacherExamBuilder({ accessToken, initialTab = 'create', initialDraft, onDraftImported }: { accessToken: string; initialTab?: 'create' | 'mine' | 'published' | 'workspace'; initialDraft?: ExamDraft | null; onDraftImported?: () => void }) {
   const headers = { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' };
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -297,6 +312,19 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
       <div className="gform-bottom-actions"><button type="button" className="primary" disabled={busy} onClick={()=>void save(false)}><Save size={16}/> Save as draft</button><button type="button" className="primary gform-publish" disabled={busy} onClick={()=>void save(true)}>{busy ? <RefreshCw size={16} className="teacher-action-spin"/> : <Send size={16}/>} {busy ? 'Publishing…' : 'Publish exam'}</button></div>
     </div>}
     {activeTab === 'workspace' && <TeacherAIWorkspace accessToken={accessToken} onUseDraft={useChatDraft} />}
-    {activeTab !== 'create' && activeTab !== 'workspace' && <div className="teacher-class-picker"><h3>{activeTab === 'published' ? 'Published Exams' : 'My Exams'}</h3>{exams.filter(ex => activeTab === 'published' ? ex.status === 'published' : true).map(ex=><div className="teacher-book-row" key={ex.id}><div><b>{ex.title}</b><small>{ex.status === 'published' ? 'Published' : 'Draft'} · {ex.questionCount} questions · {ex.assignedStudents} assigned · {ex.attemptedStudents || 0} started · {ex.submittedStudents || 0} submitted</small></div><span>{ex.durationMinutes} min</span>{ex.status === 'draft' && <button type="button" className="primary" disabled={busy} onClick={() => void publishExisting(ex)}>{busy ? <RefreshCw size={14} className="teacher-action-spin"/> : <Send size={14}/>} {busy ? 'Publishing…' : 'Publish'}</button>}</div>)}{!exams.filter(ex => activeTab === 'published' ? ex.status === 'published' : true).length&&<p className="muted">{activeTab === 'published' ? 'No published exams yet.' : 'No exams created yet.'}</p>}</div>}
+    {activeTab !== 'create' && activeTab !== 'workspace' && <div className="teacher-class-picker"><h3>{activeTab === 'published' ? 'Published Exams' : 'My Exams'}</h3>{exams.filter(ex => activeTab === 'published' ? ex.status === 'published' : true).map(ex => {
+      const scheduleState = getExamScheduleState(ex);
+      return <div className="teacher-book-row" key={ex.id}>
+        <div>
+          <b>{ex.title}</b>
+          <small>{ex.status === 'published' ? 'Published' : 'Draft'} · {ex.questionCount} questions · {ex.assignedStudents} assigned · {ex.attemptedStudents || 0} started · {ex.submittedStudents || 0} submitted</small>
+          <small>Starts: {formatExamSchedule(ex.startsAt)} · Ends: {formatExamSchedule(ex.endsAt)}</small>
+          {ex.status === 'published' && scheduleState === 'expired' && <small role="status" className="error">Expired: the end time has passed. Students can no longer open this exam. Create a new exam with a future schedule to make it available again.</small>}
+          {ex.status === 'published' && scheduleState === 'upcoming' && <small role="status" className="muted">Scheduled: students can open this exam when its start time arrives.</small>}
+        </div>
+        <span>{ex.durationMinutes} min</span>
+        {ex.status === 'draft' && <button type="button" className="primary" disabled={busy} onClick={() => void publishExisting(ex)}>{busy ? <RefreshCw size={14} className="teacher-action-spin"/> : <Send size={14}/>} {busy ? 'Publishing…' : 'Publish'}</button>}
+      </div>;
+    })}{!exams.filter(ex => activeTab === 'published' ? ex.status === 'published' : true).length&&<p className="muted">{activeTab === 'published' ? 'No published exams yet.' : 'No exams created yet.'}</p>}</div>}
   </section>;
 }
