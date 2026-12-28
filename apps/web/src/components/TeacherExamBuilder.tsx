@@ -44,6 +44,7 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
   const [versions, setVersions] = useState<Array<{version:number; payload:Record<string, any>; createdAt:string}>>([]);
   const [showVersions, setShowVersions] = useState(false);
   const [pendingSubjectName, setPendingSubjectName] = useState('');
+  const [optionsLoaded, setOptionsLoaded] = useState(false);
 
   useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
 
@@ -53,6 +54,17 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
     setInstructions(initialDraft.instructions || '');
     setDurationMinutes(initialDraft.settings?.durationMinutes || 60);
     setPendingSubjectName(initialDraft.subject || '');
+    const nextDraftId = window.crypto.randomUUID();
+    window.localStorage.setItem('examguard-current-builder-draft', nextDraftId);
+    setDraftId(nextDraftId);
+    setSavedVersion(0);
+    setVersions([]);
+    setShowVersions(false);
+    setClassIds([]);
+    setStudents([]);
+    setStudentIds([]);
+    setStartsAt('');
+    setEndsAt('');
     setQuestions(initialDraft.questions.map(q => ({
       type: q.type === 'mcq' || q.type === 'checkbox' ? 'multiple_choice' : q.type === 'true_false' ? 'true_false' : q.type === 'open' ? 'essay' : (['single_choice','multiple_choice','true_false','short_answer','essay'] as string[]).includes(q.type) ? q.type as Question['type'] : 'short_answer',
       prompt: q.prompt,
@@ -83,11 +95,44 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
     Promise.all([
       fetch(API + '/api/teacher-workspace/options', { headers }).then(async r => {
         const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.message || d.error || 'Could not load classes.');
-        setSubjects(d.subjects ?? []); setClasses(d.classes ?? []); setSubjectId(d.subjects?.[0]?.id ?? '');
+        setSubjects(d.subjects ?? []); setClasses(d.classes ?? []); setSubjectId(d.subjects?.[0]?.id ?? ''); setOptionsLoaded(true);
       }),
       loadExams()
     ]).catch(e => setError(e instanceof Error ? e.message : 'Could not load exam builder.'));
   }, [accessToken]);
+
+  useEffect(() => {
+    if (!optionsLoaded || initialDraft) return;
+    let cancelled = false;
+    fetch(API + '/api/teacher-exams/drafts', { headers })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || data.error || 'Could not restore saved draft.');
+        return data.drafts ?? [];
+      })
+      .then((drafts: Array<{ draftId: string; version: number; payload: Record<string, any> }>) => {
+        if (cancelled) return;
+        const saved = drafts.find(item => item.draftId === draftId);
+        if (!saved?.payload) return;
+        const payload = saved.payload;
+        setTitle(String(payload.title ?? ''));
+        setInstructions(String(payload.instructions ?? ''));
+        setSubjectId(String(payload.subjectId ?? ''));
+        setDurationMinutes(Number(payload.durationMinutes ?? 60));
+        setStartsAt(String(payload.startsAt ?? ''));
+        setEndsAt(String(payload.endsAt ?? ''));
+        setClassIds(Array.isArray(payload.classIds) ? payload.classIds : []);
+        setStudentIds(Array.isArray(payload.studentIds) ? payload.studentIds : []);
+        setQuestions(Array.isArray(payload.questions) && payload.questions.length ? payload.questions : [blankQuestion()]);
+        setSavedVersion(Number(saved.version ?? 0));
+        setSaveState('saved');
+        setNotice('Your latest exam draft was restored from the database.');
+      })
+      .catch(error => {
+        if (!cancelled) setError(error instanceof Error ? error.message : 'Could not restore saved draft.');
+      });
+    return () => { cancelled = true; };
+  }, [accessToken, draftId, initialDraft, optionsLoaded]);
 
   async function loadVersions() {
     const r = await fetch(API + '/api/teacher-exams/drafts/' + draftId + '/versions', { headers });
