@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102b63" />
+    <meta name="description" content="Secure multi-tenant online examination platform with proctoring, identity verification, AI auto-marking, and kiosk management." />
+    <meta property="og:title" content="ExamGuard" />
+    <meta property="og:description" content="Secure multi-tenant online examination platform with proctoring, identity verification, AI auto-marking, and kiosk management." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/favicon%20.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- ExamGuard's adapted Purdue homepage styling is bundled in src/purdue-home.css. -->
+    <title>ExamGuard | Secure Online Examination System</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #071b3d;
+        min-height: 100%;
+      }
+      #eg-boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(640px 360px at 22% 18%, rgba(7, 159, 210, 0.24), transparent 68%),
+          radial-gradient(560px 340px at 80% 82%, rgba(2, 132, 199, 0.2), transparent 65%),
+          linear-gradient(145deg, #061838 0%, #0b2458 55%, #072957 100%);
+        color: #fff;
+        font-family: Lexend, Inter, system-ui, -apple-system, sans-serif;
+      }
+      #eg-boot-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        width: min(360px, 100%);
+        padding: 36px 28px 32px;
+        border-radius: 22px;
+        border: 1px solid rgba(125, 211, 252, 0.22);
+        background: rgba(7, 27, 61, 0.56);
+        box-shadow: 0 28px 70px rgba(2, 10, 28, 0.48);
+        text-align: center;
+      }
+      #eg-boot-logo {
+        width: clamp(160px, 46vw, 220px);
+        max-height: 76px;
+        object-fit: contain;
+        display: block;
+      }
+      #eg-boot-ring {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.16);
+        border-top-color: #38bdf8;
+        border-right-color: #079fd2;
+        animation: egBootSpin 0.9s linear infinite;
+      }
+      #eg-boot-label {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: #e0f2fe;
+      }
+      @keyframes egBootSpin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #eg-boot-ring { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="eg-boot-splash" role="status" aria-live="polite">
+        <div id="eg-boot-card">
+          <img id="eg-boot-logo" src="/logo%20.png" alt="ExamGuard" />
+          <div id="eg-boot-ring" aria-hidden="true"></div>
+          <p id="eg-boot-label">Loading ExamGuard…</p>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

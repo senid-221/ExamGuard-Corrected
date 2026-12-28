@@ -1,0 +1,178 @@
+{
+  "formatVersion": 1,
+  "description": "Canonical, strictly ordered migration sequence. version is the immutable execution order; source filenames retain their historical prefixes for compatibility.",
+  "migrations": [
+    {
+      "version": 1,
+      "file": "002_tenant_row_level_security.sql"
+    },
+    {
+      "version": 2,
+      "file": "003_student_accounts.sql"
+    },
+    {
+      "version": 3,
+      "file": "004_unambiguous_student_login.sql"
+    },
+    {
+      "version": 4,
+      "file": "005_exam_timing_integrity_lockout.sql"
+    },
+    {
+      "version": 5,
+      "file": "006_remove_legacy_seb_fields.sql"
+    },
+    {
+      "version": 6,
+      "file": "007_student_exam_delivery_grants.sql"
+    },
+    {
+      "version": 7,
+      "file": "008_student_identity_photos.sql"
+    },
+    {
+      "version": 8,
+      "file": "009_identity_match_teacher_review.sql"
+    },
+    {
+      "version": 9,
+      "file": "010_teacher_marks_export_grants.sql"
+    },
+    {
+      "version": 10,
+      "file": "011_ai_grading_reviews.sql"
+    },
+    {
+      "version": 11,
+      "file": "012_exam_integrity_signals.sql"
+    },
+    {
+      "version": 12,
+      "file": "013_institution_registration_approval.sql"
+    },
+    {
+      "version": 13,
+      "file": "013_windows_kiosk_management.sql"
+    },
+    {
+      "version": 14,
+      "file": "014_platform_admin_env_bootstrap.sql"
+    },
+    {
+      "version": 15,
+      "file": "015_classes_and_subclasses.sql"
+    },
+    {
+      "version": 16,
+      "file": "015_rwanda_subject_catalog.sql"
+    },
+    {
+      "version": 17,
+      "file": "016_teacher_proctor_signal_reviews.sql"
+    },
+    {
+      "version": 18,
+      "file": "016_teacher_reference_library.sql"
+    },
+    {
+      "version": 19,
+      "file": "017_student_identity_photo_update.sql"
+    },
+    {
+      "version": 20,
+      "file": "017_teacher_exam_builder.sql"
+    },
+    {
+      "version": 21,
+      "file": "018_global_duplicate_registration_protection.sql"
+    },
+    {
+      "version": 22,
+      "file": "019_teacher_camera_reconnect_requests.sql"
+    },
+    {
+      "version": 23,
+      "file": "020_teacher_live_exam_control_center.sql"
+    },
+    {
+      "version": 24,
+      "file": "021_platform_admin_location_overview.sql"
+    },
+    {
+      "version": 25,
+      "file": "021_windows_kiosk_control_plane.sql"
+    },
+    {
+      "version": 26,
+      "file": "022_kiosk_tenant_sessions_and_leases.sql"
+    },
+    {
+      "version": 27,
+      "file": "023_platform_admin_function_hardening.sql"
+    },
+    {
+      "version": 28,
+      "file": "024_kiosk_audit_event_schema_alignment.sql"
+    },
+    {
+      "version": 29,
+      "file": "025_kiosk_live_schema_device_credentials.sql"
+    },
+    {
+      "version": 30,
+      "file": "026_kiosk_api_schema_alignment.sql"
+    },
+    {
+      "version": 31,
+      "file": "027_kiosk_runtime_least_privilege.sql"
+    },
+    {
+      "version": 32,
+      "file": "028_restore_kiosk_security_definer_functions.sql"
+    },
+    {
+      "version": 33,
+      "file": "029_runtime_role_enforce_rls.sql"
+    },
+    {
+      "version": 34,
+      "file": "030_kiosk_rls_policy_role_scope.sql"
+    },
+    {
+      "version": 35,
+      "file": "031_student_email_nullable.sql"
+    },
+    {
+      "version": 36,
+      "file": "032_teacher_workspace_read_grants.sql"
+    },
+    {
+      "version": 37,
+      "file": "033_platform_textbook_library.sql"
+    },
+    {
+      "version": 38,
+      "file": "034_platform_textbook_classification.sql"
+    },
+    {
+      "version": 39,
+      "file": "035_rwanda_locations.sql"
+    },
+    {
+      "version": 40,
+      "file": "040_teacher_ai_textbook_library.sql"
+    },
+    {
+      "version": 41,
+      "file": "041_kiosk_device_acknowledgement_keys.sql"
+    },
+    {
+      "version": 42,
+      "file": "042_kiosk_protected_prepare_requests.sql"
+    },
+    {
+      "version": 43,
+      "file": "043_teacher_exam_publish_permission.sql"
+    }
+  ]
+}

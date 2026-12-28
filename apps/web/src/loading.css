@@ -1,0 +1,187 @@
+/* ExamGuard branded full-screen loading overlay and inline section loader. */
+.eg-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(640px 360px at 22% 18%, rgba(7, 159, 210, 0.24), transparent 68%),
+    radial-gradient(560px 340px at 80% 82%, rgba(2, 132, 199, 0.2), transparent 65%),
+    linear-gradient(145deg, #061838 0%, #0b2458 55%, #072957 100%);
+  color: #ffffff;
+  font-family: Lexend, Inter, system-ui, -apple-system, sans-serif;
+  opacity: 1;
+  transition: opacity 0.26s ease, visibility 0.26s ease;
+  pointer-events: auto;
+}
+
+.eg-loading-overlay.is-exiting {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.eg-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: min(360px, 100%);
+  padding: 36px 28px 32px;
+  border-radius: 22px;
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  background: rgba(7, 27, 61, 0.56);
+  box-shadow: 0 28px 70px rgba(2, 10, 28, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.eg-loading-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: eg-logo-pulse 2.2s ease-in-out infinite;
+}
+
+.eg-loading-logo .brand-logo-image {
+  width: clamp(160px, 46vw, 220px);
+  height: auto;
+  max-height: 76px;
+  object-fit: contain;
+  display: block;
+}
+
+.eg-loading-spinner {
+  position: relative;
+  width: 52px;
+  height: 52px;
+}
+
+.eg-loading-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.14);
+  border-top-color: #38bdf8;
+  border-right-color: #079fd2;
+  animation: eg-spin 0.9s linear infinite;
+}
+
+.eg-loading-ring-inner {
+  inset: 9px;
+  border-width: 2.5px;
+  border-color: rgba(125, 211, 252, 0.12);
+  border-bottom-color: #ffffff;
+  animation: eg-spin-reverse 1.35s linear infinite;
+}
+
+.eg-loading-bar {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.eg-loading-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #079fd2 0%, #7dd3fc 55%, #ffffff 100%);
+  animation: eg-progress-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.eg-loading-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: #e0f2fe;
+}
+
+/* Inline section loader inside dashboards and tables. */
+.eg-section-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 140px;
+  padding: 28px 18px;
+  border-radius: 14px;
+  background: #f4f7fb;
+  border: 1px solid #e2eaf4;
+  color: #0b2458;
+  font-family: Lexend, Inter, system-ui, -apple-system, sans-serif;
+}
+
+.eg-section-loader-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid rgba(11, 36, 88, 0.14);
+  border-top-color: #0284c7;
+  border-right-color: #0b2458;
+  animation: eg-spin 0.85s linear infinite;
+}
+
+.eg-section-loader span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+}
+
+@keyframes eg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eg-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes eg-progress-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes eg-logo-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-loading-overlay,
+  .eg-loading-ring,
+  .eg-loading-ring-inner,
+  .eg-loading-bar-fill,
+  .eg-loading-logo,
+  .eg-section-loader-spinner {
+    animation: none;
+    transition: none;
+  }
+  .eg-loading-bar-fill {
+    width: 100%;
+    transform: none;
+  }
+}

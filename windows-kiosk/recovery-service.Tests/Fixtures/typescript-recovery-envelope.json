@@ -1,0 +1,16 @@
+{
+  "keyId": "examguard-cross-runtime-test",
+  "payload": {
+    "command": "GetStatus",
+    "commandId": "123e4567-e89b-12d3-a456-426614174000",
+    "deviceId": "device-123",
+    "expiresAtUtc": "2026-12-21T06:05:00.000Z",
+    "issuedAtUtc": "2026-12-21T06:00:00.000Z",
+    "nonce": "0123456789abcdef0123456789abcdef",
+    "schemaVersion": 1,
+    "sessionId": "session-123",
+    "transactionId": "transaction-123456"
+  },
+  "signature": "vcK22PAPnoLGDXzV+FVJSQfWiEUUGfNvu+oj2GVysM1KkENbDcRcrAsWNFdqPWaTgsmbxrPVOCqANiazAhGJalG+qCUiSpG6oF41Y3g9ULRVZLal+KFLm6p/q0EFCmTgV0oGN+Pd7HB6GqsJyg2UEjPgF0ydIqi82tVG/e1a9ko9m2n3H5Zl+0Zw4MsmJxOn7D7wPXek8OMYMGupHTbWwv9ziMmORC2Dgi5t33vu+Nb7JeImpH4ay+Mw+3WUzUj+ARdCIscMqoPbgj9ekKlYNcfUIUp96rJUhQE9b236U3F5IEKvrPsYg18PAcqBczGhXyKixLQX7EEZq5n2OQOWSw==",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3iArxAk2WEs+xLqjb2Bn\n4AWWo45NkDpFp3lTFml441FvLlaw9tBeFyXo3t1MtyYIq0kT01090su6AL2yyD8d\nwxtO6gZrtT1mwI04hFeU+y2wHDOBx1eXy9C2JCxjdH+ZkGlp7h68q69GRMuAQvm8\n6cskJvZDrONvATISWltDqbdTJ10Y5fbr/NpVyrUjdj6hxiYBUdzXl3B17y9nNByL\nHTTTzWYmO95BwoZZtxfyVrkY1h9egR4rKqnT8tOwoyMcMzsnQ5bU/gfkddSVyf3S\nkXTcOHlSiY0P4cUXrS9M1NpR/ND4A/JABSJ/wcWubB8Wh+odafH5Y5N+Ysdaq/Rt\n6wIDAQAB\n-----END PUBLIC KEY-----\n"
+}

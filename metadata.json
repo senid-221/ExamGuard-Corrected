@@ -1,0 +1,6 @@
+{
+  "name": "ExamGuard",
+  "description": "Secure multi-tenant online examination platform with proctoring, identity verification, AI auto-marking, and kiosk management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExamGuard Windows Kiosk Recovery Transaction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "transactionId",
+    "deviceId",
+    "sessionId",
+    "examId",
+    "state",
+    "createdAtUtc",
+    "deadlineUtc",
+    "os",
+    "accounts",
+    "baseline",
+    "operations",
+    "journal",
+    "recovery"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "transactionId": {
+      "type": "string",
+      "minLength": 16
+    },
+    "deviceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "examId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "BaselineCaptured",
+        "SnapshotVerified",
+        "ApplyInProgress",
+        "Active",
+        "RestoreInProgress",
+        "RestoreVerified",
+        "RollbackInProgress",
+        "RecoveryRequired"
+      ]
+    },
+    "createdAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadlineUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "productName",
+        "editionId",
+        "version",
+        "build",
+        "architecture",
+        "servicingEvidence"
+      ],
+      "properties": {
+        "productName": {
+          "type": "string"
+        },
+        "editionId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "build": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "servicingEvidence": {
+          "type": "string"
+        }
+      }
+    },
+    "accounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "studentSid",
+        "recoveryAdminSid",
+        "recoveryAdminEnabled"
+      ],
+      "properties": {
+        "studentSid": {
+          "type": "string"
+        },
+        "recoveryAdminSid": {
+          "type": "string"
+        },
+        "recoveryAdminEnabled": {
+          "const": true
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "storagePath",
+        "capturedAtUtc",
+        "adapterSnapshots"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "storagePath": {
+          "type": "string"
+        },
+        "capturedAtUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "adapterSnapshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "adapter",
+              "originalState",
+              "restoreAction",
+              "verification"
+            ],
+            "properties": {
+              "adapter": {
+                "enum": [
+                  "AssignedAccess",
+                  "KeyboardFilter"
+                ]
+              },
+              "originalState": {},
+              "restoreAction": {
+                "type": "string"
+              },
+              "verification": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "adapter",
+          "action",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "adapter": {
+            "enum": [
+              "AssignedAccess",
+              "KeyboardFilter"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "Planned",
+              "Started",
+              "Applied",
+              "Verified",
+              "Failed",
+              "Restored"
+            ]
+          },
+          "startedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "journal": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "event",
+          "atUtc"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "event": {
+            "type": "string"
+          },
+          "atUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "componentVersion",
+        "serviceIdentity",
+        "lastRestoreVerification",
+        "emergencyReleaseAvailable"
+      ],
+      "properties": {
+        "componentVersion": {
+          "type": "string"
+        },
+        "serviceIdentity": {
+          "type": "string"
+        },
+        "lastRestoreVerification": {
+          "enum": [
+            "NotStarted",
+            "Passed",
+            "Failed"
+          ]
+        },
+        "emergencyReleaseAvailable": {
+          "const": true
+        },
+        "recoveryRequiredReason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

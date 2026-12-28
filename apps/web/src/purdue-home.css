@@ -1,0 +1,529 @@
+/* Purdue v1.0.0 homepage design adaptation for ExamGuard.
+   Layout vocabulary follows the supplied Purdue template; imagery remains ExamGuard's approved Rwanda classroom photos. */
+.eg-purdue-home { --purdue-navy:#1a2d62; --purdue-blue:#2c7aff; --purdue-green:#2eca7f; color:#24324b; background:#fff; font-family:Lexend,Inter,system-ui,sans-serif; overflow:hidden; }
+.eg-purdue-home * { box-sizing:border-box; }
+.eg-purdue-home a { text-decoration:none; }
+.eg-purdue-home .container { width:min(1180px,calc(100% - 40px)); margin:0 auto; }
+.eg-purdue-home .row { display:flex; flex-wrap:wrap; margin:0 -12px; }
+.eg-purdue-home [class*="col-"] { padding:0 12px; min-width:0; }
+.eg-purdue-home .col-6 { width:50%; }
+.eg-purdue-home .col-3 { width:25%; }
+.eg-purdue-home .col-4 { width:33.333%; }
+.eg-purdue-home .site-navigation { position:relative; z-index:5; background:#fff; box-shadow:0 8px 30px rgba(23,23,36,.05); }
+.eg-purdue-home .nav-inner { min-height:86px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.eg-purdue-home .site-logo { display:flex; align-items:center; min-width:150px; }
+.eg-purdue-home #main-menu ul { display:flex; align-items:center; gap:30px; list-style:none; padding:0; margin:0; }
+.eg-purdue-home #main-menu a { color:var(--purdue-navy); font-size:15px; font-weight:600; transition:color .2s; }
+.eg-purdue-home #main-menu a:hover { color:var(--purdue-blue); }
+.eg-purdue-home .header-btn { display:inline-flex; align-items:center; justify-content:center; border-radius:5px; padding:14px 22px; color:#fff; background:var(--purdue-blue); font-size:14px; font-weight:650; white-space:nowrap; }
+.eg-purdue-home .home_bg { position:relative; min-height:660px; padding:72px 0 90px; background:linear-gradient(120deg,#f4f8ff 0%,#eef5ff 56%,#f7fbff 100%); }
+.eg-purdue-home .home_bg:after { content:""; position:absolute; width:420px; height:420px; right:-130px; top:70px; border-radius:50%; background:rgba(44,122,255,.07); pointer-events:none; }
+.eg-purdue-home .home_content { position:relative; z-index:1; padding-top:90px; }
+.eg-purdue-home .home_content .eyebrow { display:inline-block; color:var(--purdue-blue); font-size:13px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; margin-bottom:18px; }
+.eg-purdue-home .home_content h1 { color:var(--purdue-navy); font-size:clamp(42px,5vw,66px); font-weight:650; line-height:1.12; letter-spacing:-2px; margin:0 0 22px; }
+.eg-purdue-home .home_content h1 span { color:var(--purdue-green); }
+.eg-purdue-home .home_content p { max-width:540px; color:#5d6c83; font-size:18px; line-height:1.8; margin:0 0 30px; }
+.eg-purdue-home .home_btn { display:flex; gap:14px; flex-wrap:wrap; }
+.eg-purdue-home .cta { display:inline-flex; align-items:center; gap:12px; border-radius:5px; background:var(--purdue-blue); color:#fff; padding:15px 23px; font-weight:650; transition:transform .2s,box-shadow .2s; }
+.eg-purdue-home .cta:hover { color:#fff; transform:translateY(-2px); box-shadow:0 12px 24px rgba(44,122,255,.2); }
+.eg-purdue-home .cta.cta-outline { background:#fff; color:var(--purdue-navy); border:1px solid #dce5f2; }
+.eg-purdue-home .home_me_img { position:relative; z-index:1; padding:28px 0 0 24px; }
+.eg-purdue-home .home_me_img > img { width:100%; height:470px; object-fit:cover; border-radius:12px; box-shadow:0 25px 70px rgba(26,45,98,.15); }
+.eg-purdue-home .home_ps,.eg-purdue-home .home_ps2 { position:absolute; background:#fff; padding:17px 20px; min-width:175px; box-shadow:0 12px 35px rgba(1,41,112,.12); border-radius:8px; }
+.eg-purdue-home .home_ps { left:-8px; bottom:78px; }
+.eg-purdue-home .home_ps2 { right:-4px; top:0; }
+.eg-purdue-home .home_ps b,.eg-purdue-home .home_ps2 b { display:block; color:var(--purdue-navy); font-size:15px; }
+.eg-purdue-home .home_ps span,.eg-purdue-home .home_ps2 span { color:#75839a; font-size:12px; }
+.eg-purdue-home .count_area { position:relative; z-index:2; margin-top:-38px; padding-bottom:50px; }
+.eg-purdue-home .single-counter { min-height:122px; background:#fff; border-radius:8px; padding:26px 22px; box-shadow:0 10px 35px rgba(23,23,36,.07); border-top:3px solid var(--purdue-blue); }
+.eg-purdue-home .single-counter strong { display:block; color:var(--purdue-navy); font-size:18px; margin-bottom:7px; }
+.eg-purdue-home .single-counter p { margin:0; color:#75839a; font-size:13px; line-height:1.5; }
+.eg-purdue-home .section-padding { padding:82px 0; }
+.eg-purdue-home .ab_img { position:relative; padding:12px 24px 24px 0; }
+.eg-purdue-home .ab_img img { width:100%; height:430px; object-fit:cover; border-radius:10px; }
+.eg-purdue-home .wc_year { position:absolute; right:0; bottom:0; background:var(--purdue-green); color:#fff; padding:20px 25px; border-radius:8px; }
+.eg-purdue-home .wc_year b { font-size:22px; display:block; }
+.eg-purdue-home .ab_content { padding:15px 0 8px; }
+.eg-purdue-home .ab_content h2 { color:var(--purdue-navy); font-size:clamp(30px,3.8vw,46px); line-height:1.2; font-weight:650; margin:0 0 18px; }
+.eg-purdue-home .ab_content p,.eg-purdue-home .abmv p { color:#69788e; font-size:15px; line-height:1.8; }
+.eg-purdue-home .abmv { display:flex; gap:18px; margin:20px 0; align-items:flex-start; }
+.eg-purdue-home .abmv .ab-icon { flex:0 0 54px; width:54px; height:54px; border-radius:50%; display:grid; place-items:center; background:#edf4ff; color:var(--purdue-blue); }
+.eg-purdue-home .abmv h4 { color:var(--purdue-navy); font-size:17px; margin:0 0 5px; }
+.eg-purdue-home .abmv p { margin:0; font-size:13px; }
+.eg-purdue-home .section-title { text-align:center; margin:0 auto 48px; max-width:760px; }
+.eg-purdue-home .section-title h4 { color:var(--purdue-blue); font-size:15px; font-weight:650; margin:0 0 12px; }
+.eg-purdue-home .section-title h1 { color:var(--purdue-navy); font-size:clamp(30px,4vw,46px); line-height:1.2; font-weight:650; margin:0 auto 14px; }
+.eg-purdue-home .section-title p { color:#69788e; font-size:15px; line-height:1.7; margin:0; }
+.eg-purdue-home .tp_feature { background:#fbfcff; }
+.eg-purdue-home .single_tp { height:100%; padding:30px 26px; margin-bottom:24px; background:#e0eafa; border-radius:9px; box-shadow:0 12px 35px rgba(78,67,250,.07); transition:transform .2s,box-shadow .2s; }
+.eg-purdue-home .single_tp:hover { transform:translateY(-6px); box-shadow:0 22px 45px rgba(0,0,0,.09); }
+.eg-purdue-home .single_tp h3 { color:var(--purdue-navy); font-size:19px; font-weight:700; margin:0 0 16px; }
+.eg-purdue-home .single_tp .feature-icon { color:var(--purdue-blue); margin-bottom:16px; }
+.eg-purdue-home .single_tp p { color:#66758c; font-size:14px; line-height:1.7; margin:0; }
+.eg-purdue-home .st_one { background:#ecebfd; }.eg-purdue-home .st_two { background:#edf4f3; }.eg-purdue-home .st_three { background:#fcfbf7; }
+.eg-purdue-home .topic_content_p2 { background:#fff; }
+.eg-purdue-home .single_tca { height:100%; padding:30px 18px; margin-bottom:24px; border-radius:9px; text-align:center; transition:all .2s; }
+.eg-purdue-home .single_tca:hover { transform:translateY(-7px); box-shadow:0 20px 45px rgba(0,0,0,.09); }
+.eg-purdue-home .single_tca .category-icon { display:grid; place-items:center; width:64px; height:64px; margin:0 auto 18px; border-radius:50%; background:#fff; color:var(--purdue-blue); }
+.eg-purdue-home .single_tca h2 { color:var(--purdue-navy); font-size:18px; margin:0 0 9px; }
+.eg-purdue-home .single_tca span { display:inline-block; color:#5d6c83; font-size:13px; }
+.eg-purdue-home .sc_one { background:#e1f8ed; }.eg-purdue-home .sc_two { background:#ecebfd; }.eg-purdue-home .sc_three { background:#ecf7ff; }.eg-purdue-home .sc_four { background:#fff0ec; }
+.eg-purdue-home .marketing_content_area { background:#f8fbff; }
+.eg-purdue-home .single_feature_one { height:100%; background:#fff; padding:30px 24px; margin-bottom:24px; border-radius:12px; text-align:center; border:1px solid #e7edf5; transition:all .2s; }
+.eg-purdue-home .single_feature_one:hover { border-color:var(--purdue-blue); transform:translateY(-4px); }
+.eg-purdue-home .single_feature_one .sf_icon { color:var(--purdue-blue); margin-bottom:18px; }
+.eg-purdue-home .single_feature_one h2 { color:var(--purdue-navy); font-size:19px; line-height:1.4; margin:0 0 12px; }
+.eg-purdue-home .single_feature_one p { color:#69788e; font-size:14px; line-height:1.7; margin:0; }
+.eg-purdue-home .insfreecourse { background:#edf4f7; }
+.eg-purdue-home .single_ins { display:flex; align-items:center; justify-content:space-between; gap:30px; background:#fff; padding:40px; border-radius:10px; }
+.eg-purdue-home .single_ins h4 { color:var(--purdue-blue); font-size:15px; margin:0 0 8px; }
+.eg-purdue-home .single_ins h1 { color:var(--purdue-navy); font-size:clamp(28px,4vw,42px); margin:0 0 14px; }
+.eg-purdue-home .single_ins p { color:#69788e; margin:0 0 22px; line-height:1.7; }
+.eg-purdue-home .single_ins_img { width:42%; flex:0 0 42%; }
+.eg-purdue-home .single_ins_img img { width:100%; height:230px; object-fit:cover; border-radius:8px; }
+.eg-purdue-home .home-footer { background:#072032; color:#dce7f4; padding:48px 0 24px; }
+.eg-purdue-home .home-footer p { color:#aab8ca; margin:12px 0; }
+.eg-purdue-home .home-footer a { color:#fff; }
+.eg-purdue-home .footer-bottom { border-top:1px solid #ffffff22; padding-top:20px; margin-top:25px; color:#aab8ca; font-size:12px; }
+.eg-purdue-home .portal-home { min-height:65vh; padding:80px 0; background:#f7f9fd; }
+.eg-purdue-home .portal-card { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:26px; margin-bottom:20px; background:#fff; border:1px solid #e7edf5; border-radius:9px; box-shadow:0 8px 28px rgba(23,23,36,.04); color:var(--purdue-navy); transition:all .2s; }
+.eg-purdue-home .portal-card:hover { border-color:var(--purdue-blue); transform:translateY(-3px); }
+.eg-purdue-home .portal-card strong { display:block; font-size:19px; margin-bottom:7px; }.eg-purdue-home .portal-card small { color:#69788e; font-size:13px; }
+@media(max-width:900px) { .eg-purdue-home .col-3 {width:50%;}.eg-purdue-home .col-4 {width:50%;}.eg-purdue-home .home_bg{padding:55px 0 80px;}.eg-purdue-home .home_content{padding-top:15px;}.eg-purdue-home .home_me_img{padding:28px 0 0;}.eg-purdue-home .home_me_img>img{height:380px;} }
+@media(max-width:680px) { .eg-purdue-home .container{width:min(100% - 28px,560px);}.eg-purdue-home .nav-inner{min-height:72px;flex-wrap:wrap;padding:12px 0;}.eg-purdue-home #main-menu{order:3;width:100%;overflow-x:auto;}.eg-purdue-home #main-menu ul{gap:20px;white-space:nowrap;padding:5px 0 8px;}.eg-purdue-home .header-btn{padding:11px 14px;font-size:12px;}.eg-purdue-home .col-6,.eg-purdue-home .col-3,.eg-purdue-home .col-4{width:100%;}.eg-purdue-home .home_bg{min-height:0;padding:48px 0 75px;}.eg-purdue-home .home_content h1{font-size:42px;letter-spacing:-1px;}.eg-purdue-home .home_content p{font-size:15px;}.eg-purdue-home .home_me_img>img{height:300px;}.eg-purdue-home .home_ps{left:0;bottom:40px;}.eg-purdue-home .home_ps2{right:0;top:0;}.eg-purdue-home .count_area{margin-top:0;padding:24px 0;}.eg-purdue-home .section-padding{padding:58px 0;}.eg-purdue-home .ab_img img{height:300px;}.eg-purdue-home .single_ins{display:block;padding:25px;}.eg-purdue-home .single_ins_img{width:100%;margin-top:20px;}.eg-purdue-home .single_ins_img img{height:220px;}}
+
+.eg-purdue-home [data-purdue-reveal] { opacity:0; transform:translateY(18px); transition:opacity .65s ease,transform .65s ease; }
+.eg-purdue-home [data-purdue-reveal].purdue-visible { opacity:1; transform:translateY(0); }
+@media(prefers-reduced-motion:reduce) { .eg-purdue-home [data-purdue-reveal] { opacity:1; transform:none; transition:none; } }
+.eg-purdue-home .single-counter strong svg { vertical-align:middle; color:var(--purdue-blue); margin-right:7px; }
+.eg-purdue-home .home_ps b,.eg-purdue-home .home_ps2 b { line-height:1.5; }
+
+/* Isolate public home pages from global dashboard main/footer styles. */
+.eg-purdue-home {
+  display:block;
+  width:100%;
+  min-height:100vh;
+  margin:0 !important;
+  padding:0;
+  position:relative;
+  left:auto;
+  right:auto;
+}
+.eg-purdue-home > .home-footer,
+.eg-purdue-home footer.home-footer {
+  display:block;
+  width:100%;
+  min-height:0;
+  margin:0;
+  padding:48px 0 24px;
+  clear:both;
+}
+.eg-purdue-home .home-footer .row { align-items:flex-start; }
+.eg-purdue-home .portal-home {
+  width:100%;
+  min-height:calc(100vh - 160px);
+  margin:0;
+  padding:clamp(56px,7vw,92px) 0;
+}
+.eg-purdue-home .portal-home .section-title {
+  width:100%;
+  margin:0 auto 46px;
+}
+.eg-purdue-home .portal-home .row {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px;
+  margin:0;
+  align-items:stretch;
+}
+.eg-purdue-home .portal-home .row > .col-lg-3 {
+  width:auto;
+  min-width:0;
+  max-width:none;
+  padding:0;
+}
+.eg-purdue-home .portal-card {
+  width:100%;
+  min-height:174px;
+  height:100%;
+  padding:26px 22px;
+  border:1px solid #e1e8f2;
+  background:#fff;
+  box-shadow:0 10px 30px rgba(26,45,98,.07);
+}
+.eg-purdue-home .portal-card strong { font-size:18px; line-height:1.4; }
+.eg-purdue-home .portal-card small {
+  display:block;
+  margin-top:9px;
+  font-size:13px;
+  line-height:1.65;
+}
+.eg-purdue-home .portal-card > svg { flex:0 0 auto; color:var(--purdue-blue); }
+.eg-purdue-home .home-footer { position:relative; }
+@media(max-width:1100px) {
+  .eg-purdue-home .portal-home .row {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+  }
+}
+@media(max-width:680px) {
+  .eg-purdue-home > .home-footer,
+  .eg-purdue-home footer.home-footer { padding:36px 0 22px; }
+  .eg-purdue-home .portal-home { padding:48px 0; }
+  .eg-purdue-home .portal-home .row { grid-template-columns:1fr; gap:14px; }
+  .eg-purdue-home .portal-card { min-height:124px; padding:21px 18px; }
+}
+
+/* Refined public homepage composition: keep it independent from dashboard layout rules. */
+main.eg-purdue-home {
+  display:block;
+  width:100%;
+  max-width:none;
+  min-height:100vh;
+  margin:0 !important;
+  padding:0;
+  overflow:clip;
+  background:#fff;
+  color:#24324b;
+}
+.eg-purdue-home .top_header_banner { width:100%; background:#fff; }
+.eg-purdue-home .site-navigation {
+  width:100%;
+  position:relative;
+  top:auto;
+  left:auto;
+  right:auto;
+  border-bottom:1px solid #edf1f7;
+}
+.eg-purdue-home .nav-inner { width:min(1240px,calc(100% - 64px)); min-height:88px; }
+.eg-purdue-home .site-logo img { max-width:190px; max-height:52px; object-fit:contain; }
+.eg-purdue-home #main-menu { margin-left:auto; }
+.eg-purdue-home #main-menu ul { gap:clamp(16px,2.2vw,34px); }
+.eg-purdue-home #main-menu a { font-size:14px; }
+.eg-purdue-home .header-btn { min-height:46px; padding:0 22px; border-radius:7px; box-shadow:0 8px 20px rgba(44,122,255,.16); }
+.eg-purdue-home .home_bg {
+  width:100%;
+  min-height:620px;
+  padding:76px 0 94px;
+  display:flex;
+  align-items:center;
+}
+.eg-purdue-home .home_bg > .container { width:min(1240px,calc(100% - 64px)); }
+.eg-purdue-home .home_bg > .container > .row { align-items:center; margin:0 -22px; }
+.eg-purdue-home .home_bg > .container > .row > .col-lg-6 { padding:0 22px; }
+.eg-purdue-home .home_content { padding:35px 0 30px; max-width:620px; }
+.eg-purdue-home .home_content .eyebrow { letter-spacing:1.3px; font-size:12px; }
+.eg-purdue-home .home_content h1 { max-width:610px; font-size:clamp(48px,5.1vw,72px); line-height:1.06; letter-spacing:-2.8px; }
+.eg-purdue-home .home_content p { max-width:520px; font-size:17px; line-height:1.75; }
+.eg-purdue-home .home_btn { gap:13px; }
+.eg-purdue-home .home_btn .cta { min-height:52px; padding:0 22px; border-radius:7px; }
+.eg-purdue-home .home_me_img { padding:18px 0 0 18px; }
+.eg-purdue-home .home_me_img > img { height:clamp(390px,39vw,510px); border-radius:18px 18px 18px 58px; object-position:center; }
+.eg-purdue-home .home_ps,.eg-purdue-home .home_ps2 { border:1px solid #edf1f7; border-radius:10px; padding:16px 18px; }
+.eg-purdue-home .home_ps { left:-18px; bottom:58px; }
+.eg-purdue-home .home_ps2 { right:-8px; top:-5px; }
+.eg-purdue-home .count_area { width:100%; margin-top:-38px; padding:0 0 48px; }
+.eg-purdue-home .count_area > .container { width:min(1240px,calc(100% - 64px)); }
+.eg-purdue-home .count_area .row { margin:0 -10px; }
+.eg-purdue-home .count_area .col-lg-3 { padding:0 10px; }
+.eg-purdue-home .single-counter { height:100%; min-height:118px; border:1px solid #edf1f7; border-top:3px solid var(--purdue-blue); }
+.eg-purdue-home .section-padding { padding:94px 0; }
+.eg-purdue-home .ab_one > .container,
+.eg-purdue-home .tp_feature > .container,
+.eg-purdue-home .topic_content_p2 > .container,
+.eg-purdue-home .marketing_content_area > .container,
+.eg-purdue-home .insfreecourse > .container { width:min(1180px,calc(100% - 64px)); }
+.eg-purdue-home .ab_one > .container > .row { align-items:center; }
+.eg-purdue-home .ab_img img { height:440px; border-radius:12px 12px 12px 58px; }
+.eg-purdue-home .ab_content h2 { max-width:580px; }
+.eg-purdue-home .section-title { margin-bottom:52px; }
+.eg-purdue-home .section-title h1 { max-width:760px; }
+.eg-purdue-home .tp_feature .row,
+.eg-purdue-home .topic_content_p2 .row,
+.eg-purdue-home .marketing_content_area .row { align-items:stretch; }
+.eg-purdue-home .single_tp,
+.eg-purdue-home .single_tca,
+.eg-purdue-home .single_feature_one { min-height:220px; height:calc(100% - 24px); }
+.eg-purdue-home .single_tp { padding:30px 25px; border:1px solid #e6edf8; }
+.eg-purdue-home .single_tp h3 { min-height:54px; line-height:1.45; }
+.eg-purdue-home .single_tca { min-height:230px; padding:32px 22px; }
+.eg-purdue-home .single_feature_one { min-height:230px; padding:34px 26px; }
+.eg-purdue-home .single_ins { padding:48px; border:1px solid #e8eef7; box-shadow:0 18px 55px rgba(26,45,98,.06); }
+.eg-purdue-home .single_ins > div:first-child { max-width:620px; }
+.eg-purdue-home .single_ins_img img { height:260px; }
+.eg-purdue-home .home-footer { width:100%; display:block; margin:0; padding:48px 0 24px; }
+.eg-purdue-home .home-footer > .container { width:min(1180px,calc(100% - 64px)); }
+.eg-purdue-home .home-footer .row { align-items:center; }
+.eg-purdue-home .home-footer .footer-bottom { line-height:1.8; }
+.eg-purdue-home a:focus-visible { outline:3px solid #f0b429; outline-offset:4px; border-radius:4px; }
+.eg-purdue-home [data-purdue-reveal] { will-change:opacity,transform; }
+@media(max-width:1100px) {
+  .eg-purdue-home .nav-inner { width:calc(100% - 40px); gap:16px; }
+  .eg-purdue-home #main-menu ul { gap:15px; }
+  .eg-purdue-home #main-menu a { font-size:12px; }
+  .eg-purdue-home .home_bg > .container,
+  .eg-purdue-home .count_area > .container,
+  .eg-purdue-home .ab_one > .container,
+  .eg-purdue-home .tp_feature > .container,
+  .eg-purdue-home .topic_content_p2 > .container,
+  .eg-purdue-home .marketing_content_area > .container,
+  .eg-purdue-home .insfreecourse > .container,
+  .eg-purdue-home .home-footer > .container { width:calc(100% - 40px); }
+}
+@media(max-width:900px) {
+  .eg-purdue-home .home_bg { min-height:0; }
+  .eg-purdue-home .home_bg > .container > .row { align-items:center; }
+  .eg-purdue-home .home_content { padding:10px 0 20px; }
+  .eg-purdue-home .home_content h1 { font-size:clamp(42px,6vw,58px); }
+  .eg-purdue-home .home_me_img > img { height:370px; }
+  .eg-purdue-home .single-counter { min-height:110px; }
+  .eg-purdue-home .section-padding { padding:70px 0; }
+}
+@media(max-width:680px) {
+  .eg-purdue-home .nav-inner { width:calc(100% - 28px); }
+  .eg-purdue-home .site-logo { min-width:0; }
+  .eg-purdue-home .site-logo img { max-width:150px; }
+  .eg-purdue-home .home_bg > .container,
+  .eg-purdue-home .count_area > .container,
+  .eg-purdue-home .ab_one > .container,
+  .eg-purdue-home .tp_feature > .container,
+  .eg-purdue-home .topic_content_p2 > .container,
+  .eg-purdue-home .marketing_content_area > .container,
+  .eg-purdue-home .insfreecourse > .container,
+  .eg-purdue-home .home-footer > .container { width:calc(100% - 32px); }
+  .eg-purdue-home .home_bg { padding:42px 0 68px; }
+  .eg-purdue-home .home_content { padding:0; }
+  .eg-purdue-home .home_content h1 { font-size:43px; line-height:1.1; letter-spacing:-1.5px; }
+  .eg-purdue-home .home_content p { font-size:15px; }
+  .eg-purdue-home .home_me_img { padding:22px 0 0; }
+  .eg-purdue-home .home_me_img > img { height:300px; border-radius:13px 13px 13px 42px; }
+  .eg-purdue-home .home_ps { left:0; bottom:32px; }
+  .eg-purdue-home .home_ps2 { right:0; top:0; }
+  .eg-purdue-home .count_area { margin:0; padding:20px 0 30px; }
+  .eg-purdue-home .single-counter { min-height:100px; padding:19px 15px; }
+  .eg-purdue-home .section-padding { padding:58px 0; }
+  .eg-purdue-home .single_tp,.eg-purdue-home .single_tca,.eg-purdue-home .single_feature_one { min-height:0; height:auto; }
+  .eg-purdue-home .single_ins { padding:25px; }
+  .eg-purdue-home .home-footer > .container { width:calc(100% - 32px); }
+}
+
+
+/* The original Purdue stylesheet fixes .home_bg at 900px.
+   Override that fixed canvas so the React content determines its height
+   at desktop and smaller breakpoints; otherwise the hero leaves a large
+   empty area and pushes the following sections down. */
+.eg-purdue-home .home_bg {
+  height: auto;
+  min-height: 620px;
+}
+.eg-purdue-home .home_bg > .container {
+  flex: 1 1 auto;
+}
+.eg-purdue-home .home_bg > .container > .row {
+  min-height: 450px;
+}
+.eg-purdue-home .home_me_img {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 100%;
+}
+.eg-purdue-home .home_me_img > img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 900px) {
+  .eg-purdue-home .home_bg {
+    height: auto;
+    min-height: 0;
+  }
+  .eg-purdue-home .home_bg > .container > .row {
+    min-height: 0;
+  }
+}
+@media (max-width: 680px) {
+  .eg-purdue-home .home_bg {
+    height: auto;
+    min-height: 0;
+  }
+}
+
+
+/* Public homepage: compact mobile menu, consistent desktop card rows and prominent local photography. */
+.eg-purdue-home .nav-inner { position:relative; }
+.eg-purdue-home .mobile-menu-toggle { display:none; align-items:center; justify-content:center; width:44px; height:44px; border:1px solid #dce5f2; border-radius:8px; background:#fff; color:var(--purdue-navy); cursor:pointer; }
+.eg-purdue-home .mobile-menu-cta { display:none; }
+.eg-purdue-home .count_area .row,
+.eg-purdue-home .tp_feature .row,
+.eg-purdue-home .topic_content_p2 .row,
+.eg-purdue-home .marketing_content_area .row,
+.eg-purdue-home .portal-home .row {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+  margin:0;
+  align-items:stretch;
+}
+.eg-purdue-home .count_area .row > [class*="col-"],
+.eg-purdue-home .tp_feature .row > [class*="col-"],
+.eg-purdue-home .topic_content_p2 .row > [class*="col-"],
+.eg-purdue-home .marketing_content_area .row > [class*="col-"],
+.eg-purdue-home .portal-home .row > [class*="col-"] {
+  width:auto;
+  max-width:none;
+  min-width:0;
+  padding:0;
+}
+.eg-purdue-home .count_area .single-counter,
+.eg-purdue-home .tp_feature .single_tp,
+.eg-purdue-home .topic_content_p2 .single_tca,
+.eg-purdue-home .marketing_content_area .single_feature_one {
+  width:100%;
+  height:100%;
+  min-height:100%;
+  margin:0;
+}
+.eg-purdue-home .count_area .single-counter { min-height:116px; }
+.eg-purdue-home .tp_feature .single_tp { min-height:232px; }
+.eg-purdue-home .topic_content_p2 .single_tca { min-height:238px; }
+.eg-purdue-home .marketing_content_area .single_feature_one { min-height:238px; }
+.eg-purdue-home .classroom-photo-strip { padding:76px 0 82px; background:#fff; }
+.eg-purdue-home .classroom-photo-strip > .container { width:min(1180px,calc(100% - 64px)); }
+.eg-purdue-home .classroom-photo-copy { max-width:720px; margin:0 auto 32px; text-align:center; }
+.eg-purdue-home .classroom-photo-copy .eyebrow { color:var(--purdue-blue); font-size:12px; font-weight:700; letter-spacing:1.4px; }
+.eg-purdue-home .classroom-photo-copy h2 { margin:10px 0 12px; color:var(--purdue-navy); font-size:clamp(28px,3.4vw,40px); line-height:1.2; }
+.eg-purdue-home .classroom-photo-copy p { margin:0; color:#69788e; font-size:15px; line-height:1.7; }
+.eg-purdue-home .classroom-photo-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.eg-purdue-home .classroom-photo-grid figure { position:relative; margin:0; overflow:hidden; border-radius:14px; background:#edf4ff; box-shadow:0 16px 42px rgba(26,45,98,.10); }
+.eg-purdue-home .classroom-photo-grid img { display:block; width:100%; height:320px; object-fit:cover; object-position:center; }
+.eg-purdue-home .classroom-photo-grid figcaption { padding:14px 18px; color:var(--purdue-navy); background:#fff; font-size:14px; font-weight:650; }
+@media(max-width:1100px) {
+  .eg-purdue-home .count_area .row,
+  .eg-purdue-home .tp_feature .row,
+  .eg-purdue-home .topic_content_p2 .row,
+  .eg-purdue-home .marketing_content_area .row,
+  .eg-purdue-home .portal-home .row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+}
+@media(max-width:680px) {
+  .eg-purdue-home .nav-inner { flex-wrap:nowrap; justify-content:space-between; }
+  .eg-purdue-home .mobile-menu-toggle { display:inline-flex; margin-left:auto; }
+  .eg-purdue-home .header-btn { display:none; }
+  .eg-purdue-home #main-menu {
+    display:none;
+    position:absolute;
+    z-index:20;
+    top:calc(100% + 8px);
+    left:0;
+    right:0;
+    width:100%;
+    max-height:min(70vh,420px);
+    overflow-y:auto;
+    padding:10px;
+    margin:0;
+    border:1px solid #e4ebf5;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 18px 42px rgba(15,35,75,.16);
+  }
+  .eg-purdue-home #main-menu.is-open { display:block; }
+  .eg-purdue-home #main-menu ul { display:flex; flex-direction:column; align-items:stretch; gap:0; padding:0; margin:0; white-space:normal; }
+  .eg-purdue-home #main-menu li { width:100%; }
+  .eg-purdue-home #main-menu a { display:flex; align-items:center; justify-content:space-between; width:100%; padding:13px 14px; border-radius:7px; color:var(--purdue-navy); font-size:15px; }
+  .eg-purdue-home #main-menu a:hover { background:#f1f6ff; }
+  .eg-purdue-home .mobile-menu-cta { display:block; margin-top:6px; border-top:1px solid #edf1f7; padding-top:6px; }
+  .eg-purdue-home .mobile-menu-cta a { color:#fff !important; background:var(--purdue-blue); }
+  .eg-purdue-home .count_area .row,
+  .eg-purdue-home .tp_feature .row,
+  .eg-purdue-home .topic_content_p2 .row,
+  .eg-purdue-home .marketing_content_area .row,
+  .eg-purdue-home .portal-home .row { grid-template-columns:1fr; gap:14px; }
+  .eg-purdue-home .count_area .single-counter,
+  .eg-purdue-home .tp_feature .single_tp,
+  .eg-purdue-home .topic_content_p2 .single_tca,
+  .eg-purdue-home .marketing_content_area .single_feature_one { min-height:0; }
+  .eg-purdue-home .classroom-photo-strip { padding:52px 0; }
+  .eg-purdue-home .classroom-photo-strip > .container { width:calc(100% - 32px); }
+  .eg-purdue-home .classroom-photo-grid { grid-template-columns:1fr; gap:16px; }
+  .eg-purdue-home .classroom-photo-grid img { height:245px; }
+}
+
+
+/* Final mobile homepage navigation override.
+   Keep the desktop navigation untouched; on phones the links exist only in the dropdown. */
+@media (max-width: 680px) {
+  .eg-purdue-home .site-navigation { position: relative; z-index: 50; }
+  .eg-purdue-home .site-navigation .nav-inner { position: relative; flex-wrap: nowrap; }
+  .eg-purdue-home .site-navigation .mobile-menu-toggle {
+    display: inline-flex !important;
+    flex: 0 0 44px;
+    margin-left: auto;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 52;
+  }
+  .eg-purdue-home .site-navigation > .nav-inner > .header-btn { display: none !important; }
+  .eg-purdue-home .site-navigation #main-menu {
+    display: none !important;
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-height: min(70vh, 420px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    margin: 0 !important;
+    padding: 10px !important;
+    border: 1px solid #e4ebf5;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 18px 42px rgba(15,35,75,.16);
+    z-index: 51;
+  }
+  .eg-purdue-home .site-navigation #main-menu.is-open {
+    display: block !important;
+  }
+  .eg-purdue-home .site-navigation #main-menu ul {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: normal !important;
+  }
+  .eg-purdue-home .site-navigation #main-menu li { display: block; width: 100%; }
+  .eg-purdue-home .site-navigation #main-menu li a {
+    display: flex !important;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px !important;
+    border-radius: 7px;
+    color: var(--purdue-navy);
+    font-size: 15px;
+  }
+  .eg-purdue-home .site-navigation #main-menu li.mobile-menu-cta {
+    display: block !important;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #edf1f7;
+  }
+  .eg-purdue-home .site-navigation #main-menu li.mobile-menu-cta a {
+    justify-content: center;
+    gap: 9px;
+    color: #fff !important;
+    background: var(--purdue-blue);
+  }
+}
+@media (min-width: 681px) {
+  .eg-purdue-home .site-navigation .mobile-menu-toggle { display: none !important; }
+  .eg-purdue-home .site-navigation #main-menu { display: block !important; position: static; }
+  .eg-purdue-home .site-navigation #main-menu ul { display: flex; flex-direction: row; }
+  .eg-purdue-home .site-navigation .header-btn { display: inline-flex !important; }
+  .eg-purdue-home .site-navigation #main-menu .mobile-menu-cta { display: none !important; }
+}
