@@ -52,7 +52,7 @@ function parseGeminiJson<T>(raw: string | undefined): T {
 
 platformLibraryRouter.post('/textbooks/classify', ...adminOnly, async (req, res, next) => {
   try {
-    if (process.env.AI_ENABLED !== 'true' || !process.env.GEMINI_API_KEY) {
+    if (process.env.AI_ENABLED !== 'true' || !process.env.GEMINI_API_KEY?.trim()) {
       return res.status(503).json({ error: 'AI_CLASSIFICATION_UNAVAILABLE', message: 'AI classification is not configured.' });
     }
     const parsed = classifySchema.safeParse(req.body);
