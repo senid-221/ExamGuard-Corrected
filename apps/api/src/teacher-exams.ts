@@ -102,6 +102,7 @@ teacherExamsRouter.get('/', requireAuth, requireRoles('teacher'), async (req, re
   try {
     const exams = await withTenant(req.user!.institutionId!, client => client.query(
       `SELECT e.id, e.title, e.status, e.duration_minutes AS "durationMinutes",
+              e.starts_at AS "startsAt", e.ends_at AS "endsAt",
               e.total_points AS "totalPoints",
               count(DISTINCT ea.student_id)::int AS "assignedStudents",
               count(DISTINCT a.student_id)::int AS "attemptedStudents",
