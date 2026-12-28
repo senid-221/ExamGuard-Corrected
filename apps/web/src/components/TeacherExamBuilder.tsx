@@ -54,7 +54,7 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create', initial
     setDurationMinutes(initialDraft.settings?.durationMinutes || 60);
     setPendingSubjectName(initialDraft.subject || '');
     setQuestions(initialDraft.questions.map(q => ({
-      type: q.type === 'mcq' || q.type === 'checkbox' ? 'multiple_choice' : q.type === 'true_false' ? 'true_false' : q.type === 'open' ? 'essay' : ['single_choice','multiple_choice','true_false','short_answer','essay'].includes(q.type) ? q.type as Question['type'] : 'short_answer',
+      type: q.type === 'mcq' || q.type === 'checkbox' ? 'multiple_choice' : q.type === 'true_false' ? 'true_false' : q.type === 'open' ? 'essay' : (['single_choice','multiple_choice','true_false','short_answer','essay'] as string[]).includes(q.type) ? q.type as Question['type'] : 'short_answer',
       prompt: q.prompt,
       options: Array.isArray(q.options) ? q.options : [],
       answerKey: q.correctAnswer || (q.correctAnswers?.length ? q.correctAnswers : ''),
