@@ -149,7 +149,7 @@ export function StudentExamWorkspace({
   }, [loadExams]);
 
   useEffect(() => {
-    if (active || /^\\/student\\/exams\\/[^/]+\\/(instructions|take)$/.test(pathname)) return;
+    if (active || /^\/student\/exams\/[^/]+\/(instructions|take)$/.test(pathname)) return;
     const refresh = () => {
       if (document.visibilityState === 'visible') void loadExams(false);
     };
