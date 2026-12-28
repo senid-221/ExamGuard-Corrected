@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ClipboardList, Plus, Trash2, Save, Send, RefreshCw } from 'lucide-react';
 import { TeacherAIWorkspace } from './TeacherAIWorkspace.js';
 import { BrandLogo } from './BrandLogo.js';
+import type { ExamDraft } from '../teacher/types';
 
 type Subject = { id: string; name: string };
 type SchoolClass = { id: string; name: string; parentId: string | null; grade: number };
@@ -10,7 +11,7 @@ type Question = { type: 'single_choice'|'multiple_choice'|'true_false'|'short_an
 const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 const blankQuestion = (): Question => ({ type: 'single_choice', prompt: '', options: ['', '', '', ''], answerKey: '', points: 1 });
 
-export function TeacherExamBuilder({ accessToken, initialTab = 'create' }: { accessToken: string; initialTab?: 'create' | 'mine' | 'published' | 'workspace' }) {
+export function TeacherExamBuilder({ accessToken, initialTab = 'create', initialDraft, onDraftImported }: { accessToken: string; initialTab?: 'create' | 'mine' | 'published' | 'workspace'; initialDraft?: ExamDraft | null; onDraftImported?: () => void }) {
   const headers = { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' };
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -42,6 +43,33 @@ export function TeacherExamBuilder({ accessToken, initialTab = 'create' }: { acc
   const [savedVersion, setSavedVersion] = useState(0);
   const [versions, setVersions] = useState<Array<{version:number; payload:Record<string, any>; createdAt:string}>>([]);
   const [showVersions, setShowVersions] = useState(false);
+  const [pendingSubjectName, setPendingSubjectName] = useState('');
+
+  useEffect(() => {
+    if (!initialDraft) return;
+    setTitle(initialDraft.title || '');
+    setInstructions(initialDraft.instructions || '');
+    setDurationMinutes(initialDraft.settings?.durationMinutes || 60);
+    setPendingSubjectName(initialDraft.subject || '');
+    setQuestions(initialDraft.questions.map(q => ({
+      type: q.type === 'mcq' || q.type === 'checkbox' ? 'multiple_choice' : q.type === 'true_false' ? 'true_false' : q.type === 'open' ? 'essay' : ['single_choice','multiple_choice','true_false','short_answer','essay'].includes(q.type) ? q.type as Question['type'] : 'short_answer',
+      prompt: q.prompt,
+      options: Array.isArray(q.options) ? q.options : [],
+      answerKey: q.correctAnswer || (q.correctAnswers?.length ? q.correctAnswers : ''),
+      points: Math.max(0.25, Number(q.points) || 1)
+    })));
+    setActiveTab('create');
+    setNotice('Quiz copied into Exam Builder. Review the questions, select students and save it to the database.');
+    setError('');
+    onDraftImported?.();
+  }, [initialDraft, onDraftImported]);
+
+  useEffect(() => {
+    if (!pendingSubjectName || !subjects.length) return;
+    const match = subjects.find(subject => subject.name.trim().toLowerCase() === pendingSubjectName.trim().toLowerCase());
+    if (match) setSubjectId(match.id);
+    setPendingSubjectName('');
+  }, [pendingSubjectName, subjects]);
 
   async function loadExams() {
     const r = await fetch(API + '/api/teacher-exams', { headers });
